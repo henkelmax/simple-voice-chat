@@ -11,6 +11,8 @@ import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.RepositorySource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -65,7 +67,22 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
         if (minecraft.player == null || event.getEntity().isInvisibleTo(minecraft.player)) {
             return;
         }
+        event.getPoseStack().pushPose();
+        if (isScoreShownBelowName(event.getEntity())) {
+            event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getEntity(), event.getContent(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
+        event.getPoseStack().popPose();
+    }
+
+    private boolean isScoreShownBelowName(Entity entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        }
+        if (minecraft.getEntityRenderDispatcher().distanceToSqr(entity) >= 100D) {
+            return false;
+        }
+        return player.getScoreboard().getDisplayObjective(2) != null;
     }
 
     private static final ResourceLocation HOTBAR_OVERLAY = new ResourceLocation("hotbar");
