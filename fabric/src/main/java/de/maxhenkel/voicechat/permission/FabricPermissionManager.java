@@ -26,8 +26,7 @@ public class FabricPermissionManager extends PermissionManager {
                         Voicechat.LOGGER.warn("Failed to use fabric-permission-api-v1", t);
                     }
                 }
-                //TODO Re-add or delete
-                /*if (isFabricPermissionsAPIv0Loaded()) {
+                if (isFabricPermissionsAPIv0Loaded()) {
                     try {
                         return Permissions.check(player, permissionNode, type.hasPermission(player));
                     } catch (Throwable t) {
@@ -35,7 +34,7 @@ public class FabricPermissionManager extends PermissionManager {
                         Voicechat.LOGGER.warn("Failed to use fabric-permissions-api-v0", t);
                         Voicechat.LOGGER.info("Disabling fabric-permissions-api-v0 integration");
                     }
-                }*/
+                }
                 return type.hasPermission(player);
             }
 
