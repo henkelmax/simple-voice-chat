@@ -45,7 +45,7 @@ public class FabricClientCompatibilityManager extends ClientCompatibilityManager
 
     @Override
     public void onRenderHUD(RenderHUDEvent onRenderHUD) {
-        RenderEvents.RENDER_HUD.register(guiGraphics -> onRenderHUD.render(guiGraphics, mc.getDeltaTracker().getRealtimeDeltaTicks()));
+        RenderEvents.RENDER_HUD.register(guiGraphics -> onRenderHUD.render(guiGraphics));
     }
 
     @Override

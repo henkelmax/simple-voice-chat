@@ -70,7 +70,7 @@ public abstract class ClientCompatibilityManager {
     }
 
     public interface RenderHUDEvent {
-        void render(GuiGraphicsExtractor guiGraphics, float tickDelta);
+        void render(GuiGraphicsExtractor guiGraphics);
     }
 
     public interface KeyboardEvent {
