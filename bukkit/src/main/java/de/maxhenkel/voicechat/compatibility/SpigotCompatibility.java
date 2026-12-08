@@ -1,10 +1,8 @@
 package de.maxhenkel.voicechat.compatibility;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import javax.annotation.Nullable;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
@@ -51,18 +49,6 @@ public class SpigotCompatibility extends FallbackCompatibility {
     @Override
     public void sendStatusMessage(Player player, String key, String... args) {
         messageSender.send(player, true, key, args);
-    }
-
-    @Override
-    @Nullable
-    public ArgumentType<?> playerArgument() {
-        return null;
-    }
-
-    @Override
-    @Nullable
-    public ArgumentType<?> uuidArgument() {
-        return null;
     }
 
     private interface MessageSender {

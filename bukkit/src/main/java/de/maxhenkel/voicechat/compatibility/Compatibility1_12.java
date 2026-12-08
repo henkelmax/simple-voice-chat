@@ -1,6 +1,5 @@
 package de.maxhenkel.voicechat.compatibility;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import de.maxhenkel.voicechat.BukkitVersion;
 import de.maxhenkel.voicechat.util.Key;
 import org.bukkit.entity.Player;
@@ -49,21 +48,6 @@ public class Compatibility1_12 extends JsonMessageBaseCompatibility {
     @Override
     public void sendIncompatibleMessage(Player player, String pluginVersion, String pluginName) {
         sendJsonMessage(player, Compatibility1_8.constructIncompatibleMessage(pluginVersion, pluginName));
-    }
-
-    @Override
-    public ArgumentType<String> stringArgument() {
-        return null;
-    }
-
-    @Override
-    public ArgumentType<?> playerArgument() {
-        return null;
-    }
-
-    @Override
-    public ArgumentType<?> uuidArgument() {
-        return null;
     }
 
     private void send(Player player, String json, Object chatMessageType) {

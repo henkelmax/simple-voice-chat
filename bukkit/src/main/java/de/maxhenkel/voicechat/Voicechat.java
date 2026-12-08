@@ -7,8 +7,6 @@ import de.maxhenkel.voicechat.compatibility.BukkitCompatibilityManager;
 import de.maxhenkel.voicechat.compatibility.Compatibility;
 import de.maxhenkel.voicechat.config.ServerConfig;
 import de.maxhenkel.voicechat.config.Translations;
-import de.maxhenkel.voicechat.integration.commodore.CommodoreCommands;
-import de.maxhenkel.voicechat.integration.commodore.MissingArgumentTypeException;
 import de.maxhenkel.voicechat.integration.placeholderapi.VoicechatExpansion;
 import de.maxhenkel.voicechat.integration.viaversion.ViaVersionCompatibility;
 import de.maxhenkel.voicechat.legacy.LegacyCompatibility;
@@ -19,8 +17,6 @@ import de.maxhenkel.voicechat.plugins.PluginManager;
 import de.maxhenkel.voicechat.plugins.impl.BukkitVoicechatServiceImpl;
 import de.maxhenkel.voicechat.voice.server.ServerVoiceEvents;
 import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
-import me.lucko.commodore.Commodore;
-import me.lucko.commodore.CommodoreProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
@@ -91,19 +87,6 @@ public final class Voicechat extends JavaPlugin {
             VoiceChatCommands voiceChatCommands = new VoiceChatCommands();
             voicechatCommand.setExecutor(voiceChatCommands);
             voicechatCommand.setTabCompleter(voiceChatCommands);
-            try {
-                if (CommodoreProvider.isSupported()) {
-                    Commodore commodore = CommodoreProvider.getCommodore(this);
-                    CommodoreCommands.registerCompletions(commodore);
-                    LOGGER.info("Successfully initialized commodore command completion");
-                } else {
-                    LOGGER.warn("Commodore command completion is not supported");
-                }
-            } catch (MissingArgumentTypeException t) {
-                LOGGER.warn("Failed to initialize commodore command completion: {}", t.getMessage());
-            } catch (Throwable t) {
-                LOGGER.warn("Failed to initialize commodore command completion", t);
-            }
         } else {
             LOGGER.error("Failed to register commands");
         }

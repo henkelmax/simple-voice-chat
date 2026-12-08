@@ -68,7 +68,7 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
             if (arg.equals("test") || arg.equals("invite")) {
                 return null;
             } else if (arg.startsWith("join")) {
-                return Collections.emptyList();
+                return tabCompleteList(args[1], getGroupNameSuggestions());
             }
         }
 
@@ -84,6 +84,19 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
 
     private List<String> tabCompleteList(String arg, List<String> list) {
         return list.stream().filter(s -> s.startsWith(arg)).collect(Collectors.toList());
+    }
+
+    public static List<String> getGroupNameSuggestions() {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return Collections.emptyList();
+        }
+        return server.getGroupManager().getGroups().values().stream().map(Group::getName).distinct().map(s -> {
+            if (s.contains(" ")) {
+                return String.format("\"%s\"", s);
+            }
+            return s;
+        }).collect(Collectors.toList());
     }
 
     private boolean helpCommand(Player commandSender, Command command, String label, String[] args) {

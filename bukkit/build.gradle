@@ -34,9 +34,6 @@ dependencies {
     implementation "org.json:json:${json_version}"
     shadow "org.json:json:${json_version}"
 
-    implementation "me.lucko:commodore:${commodore_version}"
-    shadow "me.lucko:commodore:${commodore_version}"
-
     implementation "org.concentus:Concentus:${concentus_version}"
     shadow "org.concentus:Concentus:${concentus_version}"
 
@@ -124,7 +121,6 @@ sourceSets.main.java {
 shadowJar {
     relocate 'org.json', 'de.maxhenkel.voicechat.org.json'
     relocate 'com.google.gson', 'de.maxhenkel.voicechat.gson'
-    relocate 'me.lucko.commodore', 'de.maxhenkel.voicechat.commodore'
     relocate 'org.concentus', 'de.maxhenkel.voicechat.concentus'
     dependencies {
         exclude(dependency('com.mojang:brigadier:.*'))

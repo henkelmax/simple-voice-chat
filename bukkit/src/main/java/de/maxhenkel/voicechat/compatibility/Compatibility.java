@@ -1,12 +1,9 @@
 package de.maxhenkel.voicechat.compatibility;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import de.maxhenkel.voicechat.util.Key;
 import org.bukkit.entity.Player;
 
-import javax.annotation.Nullable;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 public interface Compatibility {
 
@@ -39,19 +36,6 @@ public interface Compatibility {
     void registerPlayerHideEvent(Consumer<PlayerHideEvent> event);
 
     void registerPlayerShowEvent(Consumer<PlayerShowEvent> event);
-
-    @Nullable
-    ArgumentType<String> stringArgument();
-
-    @Nullable
-    ArgumentType<?> playerArgument();
-
-    @Nullable
-    ArgumentType<?> uuidArgument();
-
-    default Predicate<Object> commandRequirement() {
-        return source -> true;
-    }
 
     String getBaseBukkitPackage();
 
