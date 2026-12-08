@@ -45,7 +45,7 @@ public class RenderEvents {
         ClientCompatibilityManager.INSTANCE.onRenderHUD(this::onRenderHUD);
     }
 
-    private void onRenderHUD(GuiGraphicsExtractor guiGraphics, float tickDelta) {
+    private void onRenderHUD(GuiGraphicsExtractor guiGraphics) {
         if (!shouldShowIcons()) {
             return;
         }

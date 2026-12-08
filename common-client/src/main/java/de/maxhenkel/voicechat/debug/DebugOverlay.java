@@ -42,7 +42,7 @@ public class DebugOverlay {
 
     private List<String> rightText = new ArrayList<>();
 
-    private void render(GuiGraphicsExtractor gui, float tickDelta) {
+    private void render(GuiGraphicsExtractor gui) {
         if (!active) {
             return;
         }
