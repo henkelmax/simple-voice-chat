@@ -1,12 +1,9 @@
 package de.maxhenkel.voicechat.compatibility;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import de.maxhenkel.voicechat.FallbackTranslations;
 import de.maxhenkel.voicechat.Version;
 import de.maxhenkel.voicechat.util.Key;
 import org.bukkit.entity.Player;
-
-import javax.annotation.Nullable;
 
 public class FallbackCompatibility extends BaseCompatibility {
 
@@ -46,24 +43,6 @@ public class FallbackCompatibility extends BaseCompatibility {
         }
         // Use old channels for versions older than 1.13
         return Key.of(Compatibility1_12.CHANNEL, key);
-    }
-
-    @Override
-    @Nullable
-    public ArgumentType<String> stringArgument() {
-        return null;
-    }
-
-    @Override
-    @Nullable
-    public ArgumentType<?> playerArgument() {
-        return null;
-    }
-
-    @Override
-    @Nullable
-    public ArgumentType<?> uuidArgument() {
-        return null;
     }
 
     public static String fallbackTranslation(String key, String... args) {

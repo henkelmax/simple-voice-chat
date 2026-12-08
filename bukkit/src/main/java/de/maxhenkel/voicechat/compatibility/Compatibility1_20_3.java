@@ -1,7 +1,5 @@
 package de.maxhenkel.voicechat.compatibility;
 
-import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import de.maxhenkel.voicechat.BukkitVersion;
 import org.bukkit.entity.Player;
 
@@ -23,26 +21,12 @@ public class Compatibility1_20_3 extends JsonMessageBaseCompatibility {
 
     public static final Compatibility1_20_3 INSTANCE = new Compatibility1_20_3();
 
-    private Method playerArgument;
-    private Method uuidArgument;
     private Method fromJson;
     private Method getHandle;
     private Method sendSystemMessage;
 
     public void init() throws Exception {
         super.init();
-
-        Class<?> argumentEntityClass = getClazz(
-                "net.minecraft.commands.arguments.ArgumentEntity",
-                "net.minecraft.commands.arguments.EntityArgument"
-        );
-        playerArgument = getMethod(argumentEntityClass, "c", "entity");
-
-        Class<?> argumentUuidClass = getClazz(
-                "net.minecraft.commands.arguments.ArgumentUUID",
-                "net.minecraft.commands.arguments.UuidArgument"
-        );
-        uuidArgument = getMethod(argumentUuidClass, "a", "uuid");
 
         Class<?> craftPlayer = getBukkitClass("entity.CraftPlayer");
         getHandle = getMethod(craftPlayer, "getHandle");
@@ -79,21 +63,6 @@ public class Compatibility1_20_3 extends JsonMessageBaseCompatibility {
     @Override
     public void sendIncompatibleMessage(Player player, String pluginVersion, String pluginName) {
         sendJsonMessage(player, Compatibility1_8.constructIncompatibleMessage(pluginVersion, pluginName));
-    }
-
-    @Override
-    public ArgumentType<String> stringArgument() {
-        return StringArgumentType.string();
-    }
-
-    @Override
-    public ArgumentType<?> playerArgument() {
-        return call(playerArgument, null);
-    }
-
-    @Override
-    public ArgumentType<?> uuidArgument() {
-        return call(uuidArgument, null);
     }
 
     protected void send(Player player, String json, boolean status) {
