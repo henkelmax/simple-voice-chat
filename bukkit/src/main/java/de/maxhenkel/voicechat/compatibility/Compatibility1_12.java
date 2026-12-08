@@ -52,6 +52,11 @@ public class Compatibility1_12 extends JsonMessageBaseCompatibility {
     }
 
     @Override
+    public ArgumentType<String> stringArgument() {
+        return null;
+    }
+
+    @Override
     public ArgumentType<?> playerArgument() {
         return null;
     }

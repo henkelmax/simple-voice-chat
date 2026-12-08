@@ -117,6 +117,11 @@ public class Compatibility1_8 extends JsonMessageBaseCompatibility {
     }
 
     @Override
+    public ArgumentType<String> stringArgument() {
+        return null;
+    }
+
+    @Override
     public ArgumentType<?> playerArgument() {
         return null;
     }

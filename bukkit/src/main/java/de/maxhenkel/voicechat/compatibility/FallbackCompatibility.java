@@ -50,6 +50,12 @@ public class FallbackCompatibility extends BaseCompatibility {
 
     @Override
     @Nullable
+    public ArgumentType<String> stringArgument() {
+        return null;
+    }
+
+    @Override
+    @Nullable
     public ArgumentType<?> playerArgument() {
         return null;
     }

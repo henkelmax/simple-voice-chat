@@ -17,7 +17,7 @@ public class Compatibility26_4 extends JsonMessageBaseCompatibility {
 
     public static final Compatibility26_4 INSTANCE = new Compatibility26_4();
 
-
+    private Method stringArgument;
     private Method playerArgument;
     private Method uuidArgument;
     private Method fromJson;
@@ -26,6 +26,9 @@ public class Compatibility26_4 extends JsonMessageBaseCompatibility {
 
     public void init() throws Exception {
         super.init();
+
+        Class<?> argumentStringClass = getClazz("net.minecraft.commands.arguments.StringArgument");
+        stringArgument = getMethod(argumentStringClass, "string");
 
         Class<?> argumentEntityClass = getClazz("net.minecraft.commands.arguments.EntityArgument");
         playerArgument = getMethod(argumentEntityClass, "entity");
@@ -65,6 +68,11 @@ public class Compatibility26_4 extends JsonMessageBaseCompatibility {
     @Override
     public void sendIncompatibleMessage(Player player, String pluginVersion, String pluginName) {
         sendJsonMessage(player, Compatibility1_8.constructIncompatibleMessage(pluginVersion, pluginName));
+    }
+
+    @Override
+    public ArgumentType<String> stringArgument() {
+        return call(stringArgument, null);
     }
 
     @Override
