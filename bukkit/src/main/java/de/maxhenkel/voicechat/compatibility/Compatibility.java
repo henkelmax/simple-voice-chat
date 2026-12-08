@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public interface Compatibility {
 
@@ -47,6 +48,10 @@ public interface Compatibility {
 
     @Nullable
     ArgumentType<?> uuidArgument();
+
+    default Predicate<Object> commandRequirement() {
+        return source -> true;
+    }
 
     String getBaseBukkitPackage();
 
