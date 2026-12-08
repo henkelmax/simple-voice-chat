@@ -6,6 +6,7 @@ import de.maxhenkel.voicechat.PaperVersion;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Method;
+import java.util.function.Predicate;
 
 import static de.maxhenkel.voicechat.compatibility.ReflectionUtils.*;
 import static de.maxhenkel.voicechat.compatibility.ReflectionUtils.call;
@@ -20,6 +21,7 @@ public class Compatibility26_4 extends JsonMessageBaseCompatibility {
     private Method stringArgument;
     private Method playerArgument;
     private Method uuidArgument;
+    private Predicate<Object> commandRequirement;
     private Method fromJson;
     private Method getHandle;
     private Method sendSystemMessage;
@@ -35,6 +37,8 @@ public class Compatibility26_4 extends JsonMessageBaseCompatibility {
 
         Class<?> argumentUuidClass = getClazz("net.minecraft.commands.arguments.UuidArgument");
         uuidArgument = getMethod(argumentUuidClass, "uuid");
+
+        commandRequirement = getField(getClazz("net.minecraft.server.permissions.PermissionProviderCheck"), "ALWAYS_PASS");
 
         Class<?> craftPlayer = getBukkitClass("entity.CraftPlayer");
         getHandle = getMethod(craftPlayer, "getHandle");
@@ -83,6 +87,11 @@ public class Compatibility26_4 extends JsonMessageBaseCompatibility {
     @Override
     public ArgumentType<?> uuidArgument() {
         return call(uuidArgument, null);
+    }
+
+    @Override
+    public Predicate<Object> commandRequirement() {
+        return commandRequirement;
     }
 
     protected void send(Player player, String json, boolean status) {

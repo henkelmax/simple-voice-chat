@@ -16,17 +16,25 @@ public class CommodoreCommands {
         if (stringArgument == null || playerArgument == null || uuidArgument == null) {
             throw new MissingArgumentTypeException("Could not acquire argument types");
         }
-        LiteralArgumentBuilder<?> literalBuilder = LiteralArgumentBuilder.literal(VoiceChatCommands.VOICECHAT_COMMAND)
-                .then(LiteralArgumentBuilder.literal("help"))
-                .then(LiteralArgumentBuilder.literal("test").then(RequiredArgumentBuilder.argument("target", playerArgument)))
-                .then(LiteralArgumentBuilder.literal("invite").then(RequiredArgumentBuilder.argument("target", playerArgument)))
-                .then(LiteralArgumentBuilder.literal("join").then(RequiredArgumentBuilder.argument("group_id", uuidArgument)))
-                .then(LiteralArgumentBuilder.literal("join").then(RequiredArgumentBuilder.argument("group_id", uuidArgument).then(RequiredArgumentBuilder.argument("password", stringArgument))))
-                .then(LiteralArgumentBuilder.literal("join").then(RequiredArgumentBuilder.argument("group_name", stringArgument).suggests(GroupNameSuggestionProvider.INSTANCE)))
-                .then(LiteralArgumentBuilder.literal("join").then(RequiredArgumentBuilder.argument("group_name", stringArgument).suggests(GroupNameSuggestionProvider.INSTANCE).then(RequiredArgumentBuilder.argument("password", stringArgument))))
-                .then(LiteralArgumentBuilder.literal("leave"));
+        LiteralArgumentBuilder<?> literalBuilder = literal(VoiceChatCommands.VOICECHAT_COMMAND)
+                .then(literal("help"))
+                .then(literal("test").then(argument("target", playerArgument)))
+                .then(literal("invite").then(argument("target", playerArgument)))
+                .then(literal("join").then(argument("group_id", uuidArgument)))
+                .then(literal("join").then(argument("group_id", uuidArgument).then(argument("password", stringArgument))))
+                .then(literal("join").then(argument("group_name", stringArgument).suggests(GroupNameSuggestionProvider.INSTANCE)))
+                .then(literal("join").then(argument("group_name", stringArgument).suggests(GroupNameSuggestionProvider.INSTANCE).then(argument("password", stringArgument))))
+                .then(literal("leave"));
 
         commodore.register(literalBuilder);
+    }
+
+    private static LiteralArgumentBuilder<Object> literal(String name) {
+        return LiteralArgumentBuilder.literal(name).requires(Voicechat.compatibility.commandRequirement());
+    }
+
+    private static <T> RequiredArgumentBuilder<Object, T> argument(String name, ArgumentType<T> type) {
+        return RequiredArgumentBuilder.argument(name, type).requires(Voicechat.compatibility.commandRequirement());
     }
 
     private static ArgumentType<String> stringArgument() {
