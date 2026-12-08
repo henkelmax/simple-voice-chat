@@ -40,6 +40,9 @@ public interface Compatibility {
     void registerPlayerShowEvent(Consumer<PlayerShowEvent> event);
 
     @Nullable
+    ArgumentType<String> stringArgument();
+
+    @Nullable
     ArgumentType<?> playerArgument();
 
     @Nullable
