@@ -1,8 +1,1 @@
-- Log an error if the server tries to send a packet that's too large
-- Allow skipping a packet in the API by throwing a `ProtocolException`
-- Added defaults to bukkit plugin.yml permissions
-- Fixed packets sent from the server to the client being too large
-- Fixed old API audio channels not bypassing group isolation
-- Fixed MTU size config option not respected
-- Use eye position for entity audio channels
-- Fixed inconsistency with mods timing of no speak permission message
+- Added support for 26.4
