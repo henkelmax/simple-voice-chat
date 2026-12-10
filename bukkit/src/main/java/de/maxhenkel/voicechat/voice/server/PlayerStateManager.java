@@ -87,7 +87,7 @@ public class PlayerStateManager implements Listener {
     }
 
     public synchronized void onPlayerShow(PlayerShowEvent event) {
-        if (isHidden(event.getShownPlayer().getUniqueId(), event.getObserver().getUniqueId())) {
+        if (isHiddenByPlugin(event.getShownPlayer().getUniqueId(), event.getObserver().getUniqueId())) {
             return;
         }
         PlayerState state = states.get(event.getShownPlayer().getUniqueId());
@@ -243,7 +243,7 @@ public class PlayerStateManager implements Listener {
         syncVisibility(playerUuid, observerUuid);
     }
 
-    private boolean isHidden(UUID playerUuid, UUID observerUuid) {
+    private boolean isHiddenByPlugin(UUID playerUuid, UUID observerUuid) {
         for (PlayerHider hider : hiders.values()) {
             if (hider.hides(playerUuid, observerUuid)) {
                 return true;
@@ -293,7 +293,7 @@ public class PlayerStateManager implements Listener {
         if (observer.getUniqueId().equals(player.getUniqueId())) {
             return true;
         }
-        return Voicechat.compatibility.canSee(observer, player) && !isHidden(player.getUniqueId(), observer.getUniqueId());
+        return Voicechat.compatibility.canSee(observer, player) && !isHiddenByPlugin(player.getUniqueId(), observer.getUniqueId());
     }
 
     @Nullable
