@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 public class TestAddon implements ModInitializer {
 
@@ -29,13 +29,13 @@ public class TestAddon implements ModInitializer {
     public void onInitialize() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, commandSelection) -> {
             dispatcher.register(Commands.literal("voicechattest")
-                    .then(Commands.literal("forcemute").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_MUTED, "forceMuted", TestVoicechatPlugin::updateForceMuted))))
-                    .then(Commands.literal("forcedisable").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_DISABLED, "forceDisabled", TestVoicechatPlugin::updateForceDisabled))))
-                    .then(Commands.literal("hide").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, HIDDEN, "hidden", TestVoicechatPlugin::updateHidden))))
+                    .then(Commands.literal("forcemute").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_MUTED, "forceMuted", TestVoicechatPlugin::setForceMuted))))
+                    .then(Commands.literal("forcedisable").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_DISABLED, "forceDisabled", TestVoicechatPlugin::setForceDisabled))))
+                    .then(Commands.literal("hide").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, HIDDEN, "hidden", (uuid, hidden) -> TestVoicechatPlugin.setHidden(uuid, null, hidden)))))
                     .then(Commands.literal("hidefrom").then(Commands.argument("target", EntityArgument.player()).then(Commands.argument("observer", EntityArgument.player()).executes(c -> setHiddenFrom(c, true)))))
                     .then(Commands.literal("showto").then(Commands.argument("target", EntityArgument.player()).then(Commands.argument("observer", EntityArgument.player()).executes(c -> setHiddenFrom(c, false)))))
-                    .then(Commands.literal("preventleavegroup").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, PREVENT_LEAVE_GROUP, "preventLeaveGroup", uuid -> {}))))
-                    .then(Commands.literal("preventcreategroup").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, PREVENT_CREATE_GROUP, "preventCreateGroup", uuid -> {}))))
+                    .then(Commands.literal("preventleavegroup").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, PREVENT_LEAVE_GROUP, "preventLeaveGroup", (uuid, enabled) -> {}))))
+                    .then(Commands.literal("preventcreategroup").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, PREVENT_CREATE_GROUP, "preventCreateGroup", (uuid, enabled) -> {}))))
                     .then(Commands.literal("category").then(Commands.argument("id", StringArgumentType.word()).then(Commands.argument("name", StringArgumentType.string())
                             .executes(c -> registerCategory(c, null))
                             .then(Commands.argument("parent", StringArgumentType.word())
@@ -60,7 +60,7 @@ public class TestAddon implements ModInitializer {
     private static int setHiddenFrom(CommandContext<CommandSourceStack> context, boolean hidden) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(context, "target");
         ServerPlayer observer = EntityArgument.getPlayer(context, "observer");
-        TestVoicechatPlugin.setHiddenFrom(player.getUUID(), observer.getUUID(), hidden);
+        TestVoicechatPlugin.setHidden(player.getUUID(), observer.getUUID(), hidden);
         context.getSource().sendSuccess(() -> Component.empty()
                 .append(player.getDisplayName())
                 .append(hidden ? " hidden from " : " shown to ")
@@ -68,14 +68,14 @@ public class TestAddon implements ModInitializer {
         return 1;
     }
 
-    private static int toggle(CommandContext<CommandSourceStack> context, Set<UUID> players, String key, Consumer<UUID> onToggle) throws CommandSyntaxException {
+    private static int toggle(CommandContext<CommandSourceStack> context, Set<UUID> players, String key, BiConsumer<UUID, Boolean> onToggle) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(context, "target");
         UUID uuid = player.getUUID();
         boolean enabled = !players.remove(uuid);
         if (enabled) {
             players.add(uuid);
         }
-        onToggle.accept(uuid);
+        onToggle.accept(uuid, enabled);
         context.getSource().sendSuccess(() -> Component.empty()
                 .append(player.getDisplayName())
                 .append(" ")
