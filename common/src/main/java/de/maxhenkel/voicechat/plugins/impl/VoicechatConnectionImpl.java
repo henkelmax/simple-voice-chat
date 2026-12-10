@@ -184,15 +184,6 @@ public class VoicechatConnectionImpl implements VoicechatConnection {
     }
 
     @Override
-    public void evaluateVisibility() {
-        Server server = Voicechat.SERVER.getServer();
-        if (server == null) {
-            return;
-        }
-        server.getPlayerStateManager().evaluateVisibility(serverPlayer);
-    }
-
-    @Override
     public boolean isInstalled() {
         return installed;
     }
