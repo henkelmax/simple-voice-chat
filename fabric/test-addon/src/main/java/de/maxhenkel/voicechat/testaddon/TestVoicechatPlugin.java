@@ -48,32 +48,21 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
         return true;
     }
 
-    public static void updateForceMuted(UUID playerUuid) {
+    public static void setForceMuted(UUID playerUuid, boolean forceMuted) {
         if (serverApi == null) {
             return;
         }
-        serverApi.setForceMuted(plugin, playerUuid, TestAddon.FORCE_MUTED.contains(playerUuid));
+        serverApi.setForceMuted(plugin, playerUuid, forceMuted);
     }
 
-    public static void updateForceDisabled(UUID playerUuid) {
+    public static void setForceDisabled(UUID playerUuid, boolean forceDisabled) {
         if (serverApi == null) {
             return;
         }
-        serverApi.setForceDisabled(plugin, playerUuid, TestAddon.FORCE_DISABLED.contains(playerUuid));
+        serverApi.setForceDisabled(plugin, playerUuid, forceDisabled);
     }
 
-    public static void updateHidden(UUID playerUuid) {
-        if (serverApi == null) {
-            return;
-        }
-        if (TestAddon.HIDDEN.contains(playerUuid)) {
-            serverApi.hidePlayer(plugin, playerUuid);
-        } else {
-            serverApi.showPlayer(plugin, playerUuid);
-        }
-    }
-
-    public static void setHiddenFrom(UUID playerUuid, UUID observerUuid, boolean hidden) {
+    public static void setHidden(UUID playerUuid, @Nullable UUID observerUuid, boolean hidden) {
         if (serverApi == null) {
             return;
         }
