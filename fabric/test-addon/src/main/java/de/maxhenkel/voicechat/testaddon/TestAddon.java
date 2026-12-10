@@ -30,8 +30,8 @@ public class TestAddon implements ModInitializer {
     public void onInitialize() {
         CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) -> {
             dispatcher.register(Commands.literal("voicechattest")
-                    .then(Commands.literal("forcemute").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_MUTED, "forceMuted", TestVoicechatPlugin::evaluateForcedState))))
-                    .then(Commands.literal("forcedisable").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_DISABLED, "forceDisabled", TestVoicechatPlugin::evaluateForcedState))))
+                    .then(Commands.literal("forcemute").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_MUTED, "forceMuted", TestVoicechatPlugin::updateForceMuted))))
+                    .then(Commands.literal("forcedisable").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_DISABLED, "forceDisabled", TestVoicechatPlugin::updateForceDisabled))))
                     .then(Commands.literal("hide").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, HIDDEN, "hidden", TestVoicechatPlugin::updateHidden))))
                     .then(Commands.literal("hidefrom").then(Commands.argument("target", EntityArgument.player()).then(Commands.argument("observer", EntityArgument.player()).executes(c -> setHiddenFrom(c, true)))))
                     .then(Commands.literal("showto").then(Commands.argument("target", EntityArgument.player()).then(Commands.argument("observer", EntityArgument.player()).executes(c -> setHiddenFrom(c, false)))))
