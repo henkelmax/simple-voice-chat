@@ -31,7 +31,9 @@ public class TestAddon implements ModInitializer {
             dispatcher.register(Commands.literal("voicechattest")
                     .then(Commands.literal("forcemute").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_MUTED, "forceMuted", TestVoicechatPlugin::evaluateForcedState))))
                     .then(Commands.literal("forcedisable").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, FORCE_DISABLED, "forceDisabled", TestVoicechatPlugin::evaluateForcedState))))
-                    .then(Commands.literal("hide").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, HIDDEN, "hidden", TestVoicechatPlugin::evaluateVisibility))))
+                    .then(Commands.literal("hide").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, HIDDEN, "hidden", TestVoicechatPlugin::updateHidden))))
+                    .then(Commands.literal("hidefrom").then(Commands.argument("target", EntityArgument.player()).then(Commands.argument("observer", EntityArgument.player()).executes(c -> setHiddenFrom(c, true)))))
+                    .then(Commands.literal("showto").then(Commands.argument("target", EntityArgument.player()).then(Commands.argument("observer", EntityArgument.player()).executes(c -> setHiddenFrom(c, false)))))
                     .then(Commands.literal("preventleavegroup").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, PREVENT_LEAVE_GROUP, "preventLeaveGroup", uuid -> {}))))
                     .then(Commands.literal("preventcreategroup").then(Commands.argument("target", EntityArgument.player()).executes(c -> toggle(c, PREVENT_CREATE_GROUP, "preventCreateGroup", uuid -> {}))))
                     .then(Commands.literal("category").then(Commands.argument("id", StringArgument.word()).then(Commands.argument("name", StringArgument.string())
@@ -52,6 +54,17 @@ public class TestAddon implements ModInitializer {
             return 0;
         }
         context.getSource().sendSuccess(() -> Component.literal(String.format("Registered volume category %s", id)), false);
+        return 1;
+    }
+
+    private static int setHiddenFrom(CommandContext<CommandSourceStack> context, boolean hidden) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(context, "target");
+        ServerPlayer observer = EntityArgument.getPlayer(context, "observer");
+        TestVoicechatPlugin.setHiddenFrom(player.getUUID(), observer.getUUID(), hidden);
+        context.getSource().sendSuccess(() -> Component.empty()
+                .append(player.getDisplayName())
+                .append(hidden ? " hidden from " : " shown to ")
+                .append(observer.getDisplayName()), false);
         return 1;
     }
 

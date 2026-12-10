@@ -2,7 +2,6 @@ package de.maxhenkel.voicechat.voice.server;
 
 import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.api.events.PlayerForcedStateEvent;
-import de.maxhenkel.voicechat.api.events.PlayerVisibilityEvent;
 import de.maxhenkel.voicechat.compatibility.PlayerHideEvent;
 import de.maxhenkel.voicechat.compatibility.PlayerShowEvent;
 import de.maxhenkel.voicechat.net.*;
@@ -20,20 +19,16 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerStateManager implements Listener {
 
     private final ConcurrentHashMap<UUID, PlayerState> states;
-    private final ConcurrentHashMap<UUID, Set<UUID>> hiddenPlayersByObserver;
     private boolean evaluatingForcedState;
-    private boolean evaluatingVisibility;
 
     public PlayerStateManager() {
         this.states = new ConcurrentHashMap<>();
-        this.hiddenPlayersByObserver = new ConcurrentHashMap<>();
     }
 
     public void onUpdateStatePacket(Player player, UpdateStatePacket packet) {
@@ -57,7 +52,7 @@ public class PlayerStateManager implements Listener {
         synchronized (this) {
             states.remove(event.getPlayer().getUniqueId());
             broadcastRemoveState(event.getPlayer());
-            forgetVisibility(event.getPlayer());
+            PlayerHider.removeHides(event.getPlayer().getUniqueId());
         }
         // Send the default disconnected state to the API when disconnecting
         PluginManager.instance().onPlayerStateChanged(defaultDisconnectedState(event.getPlayer()));
@@ -65,13 +60,9 @@ public class PlayerStateManager implements Listener {
     }
 
     public void onPlayerJoin(PlayerJoinEvent event) {
+        PluginManager.instance().onInitializePlayerState(event.getPlayer());
         PlayerState state = defaultDisconnectedState(event.getPlayer());
-        synchronized (this) {
-            states.put(event.getPlayer().getUniqueId(), state);
-            for (Player observer : Voicechat.INSTANCE.getServer().getOnlinePlayers()) {
-                updateVisibility(observer, event.getPlayer());
-            }
-        }
+        states.put(event.getPlayer().getUniqueId(), state);
         broadcastState(event.getPlayer(), state);
         Voicechat.LOGGER.debug("Setting default state of {}: {}", event.getPlayer().getName(), state);
         if (AudioSenderImpl.getRegisteredPlayers().contains(event.getPlayer().getUniqueId())) {
@@ -80,14 +71,13 @@ public class PlayerStateManager implements Listener {
     }
 
     public synchronized void onPlayerHide(PlayerHideEvent event) {
-        setHidden(event.getObserver(), event.getHiddenPlayer(), true);
         RemovePlayerStatePacket packet = new RemovePlayerStatePacket(event.getHiddenPlayer().getUniqueId());
         NetManager.sendToClient(event.getObserver(), packet);
         Voicechat.LOGGER.debug("Removing state of {} for {}", event.getHiddenPlayer().getName(), event.getObserver().getName());
     }
 
     public synchronized void onPlayerShow(PlayerShowEvent event) {
-        if (!updateVisibility(event.getObserver(), event.getShownPlayer(), true)) {
+        if (PlayerHider.isHidden(event.getShownPlayer().getUniqueId(), event.getObserver().getUniqueId())) {
             return;
         }
         PlayerState state = states.get(event.getShownPlayer().getUniqueId());
@@ -116,9 +106,6 @@ public class PlayerStateManager implements Listener {
         PluginManager.instance().onPlayerStateChanged(state);
     }
 
-    /**
-     * Needs to be called before the visibility of the state owner is forgotten.
-     */
     private synchronized void broadcastRemoveState(Player stateOwner) {
         RemovePlayerStatePacket packet = new RemovePlayerStatePacket(stateOwner.getUniqueId());
         for (Player receiver : Voicechat.INSTANCE.getServer().getOnlinePlayers()) {
@@ -136,7 +123,7 @@ public class PlayerStateManager implements Listener {
             if (otherPlayer == null) {
                 continue;
             }
-            if (!updateVisibility(player, otherPlayer)) {
+            if (!canSee(player, otherPlayer)) {
                 continue;
             }
             stateList.add(state);
@@ -232,96 +219,69 @@ public class PlayerStateManager implements Listener {
     }
 
     /**
-     * @throws IllegalStateException if called from within a {@link PlayerForcedStateEvent} or a {@link PlayerVisibilityEvent}
+     * @throws IllegalStateException if called from within a {@link PlayerForcedStateEvent}
      */
     public synchronized void checkIfStateCanBeModified() {
-        if (evaluatingForcedState || evaluatingVisibility) {
+        if (evaluatingForcedState) {
             throw new IllegalStateException("Can't modify the state of a player from within an event that modifies the state of a player itself");
         }
     }
 
-    public synchronized void evaluateVisibility(Player player) {
-        checkIfStateCanBeModified();
+    public synchronized void hidePlayer(PlayerHider hider, UUID playerUuid, @Nullable UUID observerUuid) {
+        if (!isOnline(playerUuid) || (observerUuid != null && !isOnline(observerUuid))) {
+            return;
+        }
+        hider.hide(playerUuid, observerUuid);
+        syncVisibility(playerUuid, observerUuid);
+    }
+
+    public synchronized void showPlayer(PlayerHider hider, UUID playerUuid, @Nullable UUID observerUuid) {
+        hider.show(playerUuid, observerUuid);
+        syncVisibility(playerUuid, observerUuid);
+    }
+
+    private boolean isOnline(UUID playerUuid) {
+        return Bukkit.getPlayer(playerUuid) != null;
+    }
+
+    private void syncVisibility(UUID playerUuid, @Nullable UUID observerUuid) {
+        Player player = Bukkit.getPlayer(playerUuid);
+        if (player == null) {
+            return;
+        }
+        if (observerUuid == null) {
+            for (Player observer : Voicechat.INSTANCE.getServer().getOnlinePlayers()) {
+                syncVisibility(player, observer);
+            }
+            return;
+        }
+        Player observer = Bukkit.getPlayer(observerUuid);
+        if (observer != null) {
+            syncVisibility(player, observer);
+        }
+    }
+
+    private void syncVisibility(Player player, Player observer) {
+        // Observers that can't see the player on the platform don't have the state, they either never received it or it was removed when the platform hid the player
+        if (!Voicechat.compatibility.canSee(observer, player)) {
+            return;
+        }
         PlayerState state = states.get(player.getUniqueId());
         if (state == null) {
             return;
         }
-        PlayerStatePacket statePacket = new PlayerStatePacket(state);
-        RemovePlayerStatePacket removePacket = new RemovePlayerStatePacket(player.getUniqueId());
-        for (Player observer : Voicechat.INSTANCE.getServer().getOnlinePlayers()) {
-            boolean wasVisible = !isHidden(observer, player);
-            boolean visible = updateVisibility(observer, player);
-            if (visible == wasVisible) {
-                continue;
-            }
-            if (visible) {
-                NetManager.sendToClient(observer, statePacket);
-            } else {
-                NetManager.sendToClient(observer, removePacket);
-            }
+        if (canSee(observer, player)) {
+            NetManager.sendToClient(observer, new PlayerStatePacket(state));
+        } else {
+            NetManager.sendToClient(observer, new RemovePlayerStatePacket(player.getUniqueId()));
         }
-        Voicechat.LOGGER.debug("Evaluated visibility of {}", player.getName());
     }
 
-    /**
-     * Emits a {@link PlayerVisibilityEvent} and remembers the result.
-     *
-     * @return if the observer can see the player
-     */
-    private boolean updateVisibility(Player observer, Player player) {
-        return updateVisibility(observer, player, Voicechat.compatibility.canSee(observer, player));
-    }
-
-    private synchronized boolean updateVisibility(Player observer, Player player, boolean visibleOnPlatform) {
-        boolean visible = emitVisibilityEvent(observer, player, visibleOnPlatform);
-        setHidden(observer, player, !visible);
-        return visible;
-    }
-
-    private boolean emitVisibilityEvent(Player observer, Player player, boolean visibleOnPlatform) {
+    public boolean canSee(Player observer, Player player) {
         if (observer.getUniqueId().equals(player.getUniqueId())) {
             return true;
         }
-        evaluatingVisibility = true;
-        try {
-            return !PluginManager.instance().isHidden(observer, player, !visibleOnPlatform);
-        } finally {
-            evaluatingVisibility = false;
-        }
-    }
-
-    /**
-     * Uses the remembered visibility without emitting a {@link PlayerVisibilityEvent}.
-     *
-     * @return if the observer can see the player
-     */
-    private boolean canSee(Player observer, Player player) {
-        return Voicechat.compatibility.canSee(observer, player) && !isHidden(observer, player);
-    }
-
-    private boolean isHidden(Player observer, Player player) {
-        Set<UUID> hiddenPlayers = hiddenPlayersByObserver.get(observer.getUniqueId());
-        return hiddenPlayers != null && hiddenPlayers.contains(player.getUniqueId());
-    }
-
-    private synchronized void setHidden(Player observer, Player player, boolean hidden) {
-        // Observers that already logged out must not get new entries
-        if (!states.containsKey(observer.getUniqueId())) {
-            return;
-        }
-        if (hidden) {
-            hiddenPlayersByObserver.computeIfAbsent(observer.getUniqueId(), uuid -> ConcurrentHashMap.newKeySet()).add(player.getUniqueId());
-            return;
-        }
-        Set<UUID> hiddenPlayers = hiddenPlayersByObserver.get(observer.getUniqueId());
-        if (hiddenPlayers != null) {
-            hiddenPlayers.remove(player.getUniqueId());
-        }
-    }
-
-    private void forgetVisibility(Player player) {
-        hiddenPlayersByObserver.remove(player.getUniqueId());
-        hiddenPlayersByObserver.values().forEach(hiddenPlayers -> hiddenPlayers.remove(player.getUniqueId()));
+        return Voicechat.compatibility.canSee(observer, player) && !PlayerHider.isHidden(player.getUniqueId(), observer.getUniqueId());
     }
 
     @Nullable

@@ -199,6 +199,7 @@ public class Server extends Thread {
     public void close() {
         socket.close();
         processThread.close();
+        PlayerHider.clear();
 
         PluginManager.instance().onServerStopped();
     }
