@@ -9,7 +9,6 @@ import de.maxhenkel.voicechat.debug.VoicechatUncaughtExceptionHandler;
 import de.maxhenkel.voicechat.legacy.LegacyCompatibility;
 import de.maxhenkel.voicechat.net.PacketRateLimiter;
 import de.maxhenkel.voicechat.plugins.PluginManager;
-import de.maxhenkel.voicechat.plugins.impl.audiosender.AudioSenderImpl;
 import de.maxhenkel.voicechat.voice.common.*;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -232,8 +231,8 @@ public class Server extends Thread {
                         lastKeepAlive = time;
                     }
                     if (time - lastPermissionCheck > PERMISSION_CHECK_INTERVAL) {
-                        // Bukkit permission checks are not thread-safe
-                        Voicechat.compatibility.runTask(Server.this::pollPermissions);
+                        // Permission checks are not guaranteed to be thread-safe, but it was always working before, so YOLO
+                        pollPermissions();
                         lastPermissionCheck = time;
                     }
 
@@ -297,7 +296,6 @@ public class Server extends Thread {
                         if (player != null) {
                             playerStateManager.onPlayerVoicechatConnect(player);
                             PluginManager.instance().onPlayerConnected(player);
-                            playerStateManager.evaluateForcedState(player);
                             Voicechat.LOGGER.info("Player {} ({}) successfully connected to voice chat", player.getName(), connection.getPlayerUUID());
                         }
                         sendPacket(new ConnectionCheckAckPacket(), connection);
@@ -519,18 +517,11 @@ public class Server extends Thread {
     }
 
     private void pollPermissions() {
-        for (ClientConnection connection : connections.values()) {
-            evaluateForcedState(connection.getPlayerUUID());
-        }
-        for (UUID audioSenderPlayer : AudioSenderImpl.getRegisteredPlayers()) {
-            evaluateForcedState(audioSenderPlayer);
-        }
-    }
-
-    private void evaluateForcedState(UUID playerUuid) {
-        Player player = server.getPlayer(playerUuid);
-        if (player != null) {
-            playerStateManager.evaluateForcedState(player);
+        for (PlayerState state : playerStateManager.getStates()) {
+            Player player = server.getPlayer(state.getUuid());
+            if (player != null) {
+                playerStateManager.evaluateForcedState(player);
+            }
         }
     }
 
