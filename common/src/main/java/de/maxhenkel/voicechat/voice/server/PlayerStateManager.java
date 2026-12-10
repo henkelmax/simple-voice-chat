@@ -25,16 +25,16 @@ public class PlayerStateManager {
 
     private final ConcurrentHashMap<UUID, PlayerState> states;
     private final Map<String, PlayerHider> hiders;
-    private final Map<String, Set<UUID>> forceMutedPlayers;
-    private final Map<String, Set<UUID>> forceDisabledPlayers;
+    private final Map<UUID, Set<String>> forceMutingPlugins;
+    private final Map<UUID, Set<String>> forceDisablingPlugins;
     private final Server voicechatServer;
 
     public PlayerStateManager(Server voicechatServer) {
         this.voicechatServer = voicechatServer;
         this.states = new ConcurrentHashMap<>();
         this.hiders = new ConcurrentHashMap<>();
-        this.forceMutedPlayers = new ConcurrentHashMap<>();
-        this.forceDisabledPlayers = new ConcurrentHashMap<>();
+        this.forceMutingPlugins = new ConcurrentHashMap<>();
+        this.forceDisablingPlugins = new ConcurrentHashMap<>();
 
         CommonCompatibilityManager.INSTANCE.getNetManager().updateStateChannel.setServerListener((player, packet) -> {
             PlayerState state;
@@ -116,12 +116,8 @@ public class PlayerStateManager {
             for (PlayerHider hider : hiders.values()) {
                 hider.removeHides(player.getUUID());
             }
-            for (Set<UUID> players : forceMutedPlayers.values()) {
-                players.remove(player.getUUID());
-            }
-            for (Set<UUID> players : forceDisabledPlayers.values()) {
-                players.remove(player.getUUID());
-            }
+            forceMutingPlugins.remove(player.getUUID());
+            forceDisablingPlugins.remove(player.getUUID());
         }
         // Send the default disconnected state to the API when disconnecting
         PluginManager.instance().onPlayerStateChanged(defaultDisconnectedState(player));
@@ -193,11 +189,11 @@ public class PlayerStateManager {
         if (player == null) {
             return;
         }
-        Set<UUID> players = forceMutedPlayers.computeIfAbsent(plugin.getPluginId(), pluginId -> ConcurrentHashMap.newKeySet());
+        Set<String> plugins = forceMutingPlugins.computeIfAbsent(playerUuid, uuid -> ConcurrentHashMap.newKeySet());
         if (forceMuted) {
-            players.add(playerUuid);
+            plugins.add(plugin.getPluginId());
         } else {
-            players.remove(playerUuid);
+            plugins.remove(plugin.getPluginId());
         }
         evaluateForcedState(player);
     }
@@ -207,11 +203,11 @@ public class PlayerStateManager {
         if (player == null) {
             return;
         }
-        Set<UUID> players = forceDisabledPlayers.computeIfAbsent(plugin.getPluginId(), pluginId -> ConcurrentHashMap.newKeySet());
+        Set<String> plugins = forceDisablingPlugins.computeIfAbsent(playerUuid, uuid -> ConcurrentHashMap.newKeySet());
         if (forceDisabled) {
-            players.add(playerUuid);
+            plugins.add(plugin.getPluginId());
         } else {
-            players.remove(playerUuid);
+            plugins.remove(plugin.getPluginId());
         }
         evaluateForcedState(player);
     }
@@ -220,8 +216,8 @@ public class PlayerStateManager {
      * @return if the forced state changed
      */
     private boolean updateForcedState(ServerPlayer player, PlayerState state) {
-        boolean forceMuted = !PermissionManager.INSTANCE.SPEAK_PERMISSION.hasPermission(player) || isForced(forceMutedPlayers, player.getUUID());
-        boolean forceDisabled = !PermissionManager.INSTANCE.LISTEN_PERMISSION.hasPermission(player) || isForced(forceDisabledPlayers, player.getUUID());
+        boolean forceMuted = !PermissionManager.INSTANCE.SPEAK_PERMISSION.hasPermission(player) || isForced(forceMutingPlugins, player.getUUID());
+        boolean forceDisabled = !PermissionManager.INSTANCE.LISTEN_PERMISSION.hasPermission(player) || isForced(forceDisablingPlugins, player.getUUID());
         if (state.isForceMuted() == forceMuted && state.isForceDisabled() == forceDisabled) {
             return false;
         }
@@ -231,13 +227,9 @@ public class PlayerStateManager {
         return true;
     }
 
-    private static boolean isForced(Map<String, Set<UUID>> forcedPlayers, UUID playerUuid) {
-        for (Set<UUID> players : forcedPlayers.values()) {
-            if (players.contains(playerUuid)) {
-                return true;
-            }
-        }
-        return false;
+    private static boolean isForced(Map<UUID, Set<String>> forcingPlugins, UUID playerUuid) {
+        Set<String> plugins = forcingPlugins.get(playerUuid);
+        return plugins != null && !plugins.isEmpty();
     }
 
     public synchronized void hidePlayer(VoicechatPlugin plugin, UUID playerUuid, @Nullable UUID observerUuid) {
