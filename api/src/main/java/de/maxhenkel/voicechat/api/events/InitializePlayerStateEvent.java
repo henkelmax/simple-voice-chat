@@ -1,0 +1,23 @@
+package de.maxhenkel.voicechat.api.events;
+
+import de.maxhenkel.voicechat.api.ServerPlayer;
+import de.maxhenkel.voicechat.api.VoicechatPlugin;
+import de.maxhenkel.voicechat.api.VoicechatServerApi;
+
+import java.util.UUID;
+
+/**
+ * This event is emitted when a player joins the server, before voice chat broadcasts the initial state of the player.
+ * <br>
+ * It is recommended to use {@link VoicechatServerApi#hidePlayer(VoicechatPlugin, UUID)} in this event to hide a joining player from ever appearing to anyone.
+ * <br>
+ * This event is fired for every player, even if they don't have voice chat installed.
+ */
+public interface InitializePlayerStateEvent extends ServerEvent {
+
+    /**
+     * @return the player that joined
+     */
+    ServerPlayer getPlayer();
+
+}
