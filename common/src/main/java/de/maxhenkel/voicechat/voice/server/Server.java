@@ -585,17 +585,10 @@ public class Server extends Thread {
 
     private void pollPermissions() {
         for (ClientConnection connection : connections.values()) {
-            pollPermissions(connection.getPlayerUUID());
+            evaluateForcedState(connection.getPlayerUUID());
         }
         for (UUID audioSenderPlayer : AudioSenderImpl.getRegisteredPlayers()) {
-            pollPermissions(audioSenderPlayer);
-        }
-    }
-
-    private void pollPermissions(UUID playerUuid) {
-        EntityPlayerMP player = server.getPlayerList().getPlayerByUUID(playerUuid);
-        if (player != null) {
-            playerStateManager.evaluateForcedState(player);
+            evaluateForcedState(audioSenderPlayer);
         }
     }
 
