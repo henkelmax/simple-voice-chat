@@ -30,10 +30,6 @@ public class AudioSenderImpl implements AudioSender {
             return false;
         }
         AUDIO_SENDERS.put(audioSender.uuid, audioSender);
-        Server server = Voicechat.SERVER.getServer();
-        if (server != null) {
-            server.evaluateForcedState(audioSender.uuid);
-        }
         return true;
     }
 
