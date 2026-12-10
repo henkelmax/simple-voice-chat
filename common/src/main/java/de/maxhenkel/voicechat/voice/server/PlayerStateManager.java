@@ -1,6 +1,7 @@
 package de.maxhenkel.voicechat.voice.server;
 
 import de.maxhenkel.voicechat.Voicechat;
+import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.events.PlayerForcedStateEvent;
 import de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager;
 import de.maxhenkel.voicechat.net.NetManager;
@@ -17,18 +18,21 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerStateManager {
 
     private final ConcurrentHashMap<UUID, PlayerState> states;
+    private final Map<String, PlayerHider> hiders;
     private boolean evaluatingForcedState;
     private final Server voicechatServer;
 
     public PlayerStateManager(Server voicechatServer) {
         this.voicechatServer = voicechatServer;
         this.states = new ConcurrentHashMap<>();
+        this.hiders = new ConcurrentHashMap<>();
 
         CommonCompatibilityManager.INSTANCE.getNetManager().updateStateChannel.setServerListener((server, player, handler, packet) -> {
             PlayerState state;
@@ -107,7 +111,9 @@ public class PlayerStateManager {
         synchronized (this) {
             states.remove(player.getUUID());
             broadcastRemoveState(player);
-            PlayerHider.removeHides(player.getUUID());
+            for (PlayerHider hider : hiders.values()) {
+                hider.removeHides(player.getUUID());
+            }
         }
         // Send the default disconnected state to the API when disconnecting
         PluginManager.instance().onPlayerStateChanged(defaultDisconnectedState(player));
@@ -121,7 +127,7 @@ public class PlayerStateManager {
     }
 
     public synchronized void onPlayerShow(ServerPlayerEntity visibilityChangedPlayer, ServerPlayerEntity observingPlayer) {
-        if (PlayerHider.isHidden(visibilityChangedPlayer.getUUID(), observingPlayer.getUUID())) {
+        if (isHidden(visibilityChangedPlayer.getUUID(), observingPlayer.getUUID())) {
             return;
         }
         PlayerState state = states.get(visibilityChangedPlayer.getUUID());
@@ -227,17 +233,30 @@ public class PlayerStateManager {
         }
     }
 
-    public synchronized void hidePlayer(PlayerHider hider, UUID playerUuid, @Nullable UUID observerUuid) {
+    public synchronized void hidePlayer(VoicechatPlugin plugin, UUID playerUuid, @Nullable UUID observerUuid) {
         if (!isOnline(playerUuid) || (observerUuid != null && !isOnline(observerUuid))) {
             return;
         }
-        hider.hide(playerUuid, observerUuid);
+        hiders.computeIfAbsent(plugin.getPluginId(), pluginId -> new PlayerHider()).hide(playerUuid, observerUuid);
         syncVisibility(playerUuid, observerUuid);
     }
 
-    public synchronized void showPlayer(PlayerHider hider, UUID playerUuid, @Nullable UUID observerUuid) {
+    public synchronized void showPlayer(VoicechatPlugin plugin, UUID playerUuid, @Nullable UUID observerUuid) {
+        PlayerHider hider = hiders.get(plugin.getPluginId());
+        if (hider == null) {
+            return;
+        }
         hider.show(playerUuid, observerUuid);
         syncVisibility(playerUuid, observerUuid);
+    }
+
+    private boolean isHidden(UUID playerUuid, UUID observerUuid) {
+        for (PlayerHider hider : hiders.values()) {
+            if (hider.hides(playerUuid, observerUuid)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isOnline(UUID playerUuid) {
@@ -281,7 +300,7 @@ public class PlayerStateManager {
         if (observer.getUUID().equals(player.getUUID())) {
             return true;
         }
-        return CommonCompatibilityManager.INSTANCE.canSee(observer, player) && !PlayerHider.isHidden(player.getUUID(), observer.getUUID());
+        return CommonCompatibilityManager.INSTANCE.canSee(observer, player) && !isHidden(player.getUUID(), observer.getUUID());
     }
 
     @Nullable
