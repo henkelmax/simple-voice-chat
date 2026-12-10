@@ -358,13 +358,9 @@ public class Server extends Thread {
                         Voicechat.LOGGER.info("Successfully validated connection of player {}", connection.getPlayerUUID());
                         ServerPlayerEntity player = server.getPlayerList().getPlayer(connection.getPlayerUUID());
                         if (player != null) {
-                            try {
-                                CommonCompatibilityManager.INSTANCE.emitServerVoiceChatConnectedEvent(player);
-                                PluginManager.instance().onPlayerConnected(player);
-                                playerStateManager.evaluateForcedState(player);
-                            } finally {
-                                connection.setInitialized(true);
-                            }
+                            CommonCompatibilityManager.INSTANCE.emitServerVoiceChatConnectedEvent(player);
+                            PluginManager.instance().onPlayerConnected(player);
+                            playerStateManager.evaluateForcedState(player);
                             Voicechat.LOGGER.info("Player {} ({}) successfully connected to voice chat", player.getName().getString(), connection.getPlayerUUID());
                         }
                         sendPacket(new ConnectionCheckAckPacket(), connection);
@@ -588,10 +584,7 @@ public class Server extends Thread {
 
     private void pollPermissions() {
         for (ClientConnection connection : connections.values()) {
-            // The initial forced state evaluation needs to happen after the connected event
-            if (connection.isInitialized()) {
-                pollPermissions(connection.getPlayerUUID());
-            }
+            pollPermissions(connection.getPlayerUUID());
         }
         for (UUID audioSenderPlayer : AudioSenderImpl.getRegisteredPlayers()) {
             pollPermissions(audioSenderPlayer);
@@ -601,7 +594,7 @@ public class Server extends Thread {
     private void pollPermissions(UUID playerUuid) {
         ServerPlayerEntity player = server.getPlayerList().getPlayer(playerUuid);
         if (player != null) {
-            playerStateManager.evaluateForcedStateIfPermissionsChanged(player);
+            playerStateManager.evaluateForcedState(player);
         }
     }
 
