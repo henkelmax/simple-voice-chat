@@ -268,6 +268,38 @@ public interface VoicechatServerApi extends VoicechatApi {
     boolean isHidden(UUID player, UUID observer);
 
     /**
+     * Force mutes the microphone of the player.
+     * The server won't process any audio of the player and the player can't unmute their microphone.
+     * <br/>
+     * A player is force muted if they don't have the <code>voicechat.speak</code> permission or any voice chat plugin force mutes them.
+     * <br/>
+     * Force mutes are removed when the player leaves the server.
+     * Use {@link de.maxhenkel.voicechat.api.events.InitializePlayerStateEvent} to force mute a joining player before their state is broadcast.
+     * This can also be called at any point of time, but calling it on a player that's not online will just get ignored.
+     *
+     * @param plugin     the plugin that force mutes the player - Used to not cause conflicts between plugins
+     * @param player     the UUID of the player
+     * @param forceMuted if the player should be force muted - <code>false</code> only removes the force mute of this plugin
+     */
+    void setForceMuted(VoicechatPlugin plugin, UUID player, boolean forceMuted);
+
+    /**
+     * Force disables voice chat for the player.
+     * The player won't receive any voice chat audio, the server won't process any audio of the player and the player can't enable voice chat.
+     * <br/>
+     * A player is force disabled if they don't have the <code>voicechat.listen</code> permission or any voice chat plugin force disables them.
+     * <br/>
+     * Force disables are removed when the player leaves the server.
+     * Use {@link de.maxhenkel.voicechat.api.events.InitializePlayerStateEvent} to force disable a joining player before their state is broadcast.
+     * This can also be called at any point of time, but calling it on a player that's not online will just get ignored.
+     *
+     * @param plugin        the plugin that force disables the player - Used to not cause conflicts between plugins
+     * @param player        the UUID of the player
+     * @param forceDisabled if the player should be force disabled - <code>false</code> only removes the force disable of this plugin
+     */
+    void setForceDisabled(VoicechatPlugin plugin, UUID player, boolean forceDisabled);
+
+    /**
      * Creates a new group.
      *
      * @param name     the name of the group
