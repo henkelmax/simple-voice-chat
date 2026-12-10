@@ -9,7 +9,6 @@ import de.maxhenkel.voicechat.net.PlayerStatesPacket;
 import de.maxhenkel.voicechat.net.RemovePlayerStatePacket;
 import de.maxhenkel.voicechat.permission.PermissionManager;
 import de.maxhenkel.voicechat.plugins.PluginManager;
-import de.maxhenkel.voicechat.plugins.impl.audiosender.AudioSenderImpl;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
 import net.minecraft.entity.player.ServerPlayerEntity;
 
@@ -104,13 +103,10 @@ public class PlayerStateManager {
         PlayerState state = defaultDisconnectedState(player);
         synchronized (this) {
             states.put(player.getUUID(), state);
-            updateForcedState(state);
+            updateForcedState(player, state);
         }
         broadcastState(player, state);
         Voicechat.LOGGER.debug("Setting default state of {}: {}", player.getName().getString(), state);
-        if (AudioSenderImpl.getRegisteredPlayers().contains(player.getUUID())) {
-            evaluateForcedState(player);
-        }
     }
 
     public void onPlayerLoggedOut(ServerPlayerEntity player) {
@@ -181,15 +177,15 @@ public class PlayerStateManager {
     }
 
     public void evaluateForcedState(ServerPlayerEntity player) {
+        PlayerState state;
         synchronized (this) {
-            PlayerState state = states.get(player.getUUID());
-            if (state == null) {
+            state = states.get(player.getUUID());
+            // There is no state yet while the player is joining, it gets the forced state when it's created
+            if (state == null || !updateForcedState(player, state)) {
                 return;
             }
-            state.setSpeakPermission(PermissionManager.INSTANCE.SPEAK_PERMISSION.hasPermission(player));
-            state.setListenPermission(PermissionManager.INSTANCE.LISTEN_PERMISSION.hasPermission(player));
         }
-        applyForcedState(player);
+        broadcastState(player, state);
     }
 
     public void setForceMuted(VoicechatPlugin plugin, UUID playerUuid, boolean forceMuted) {
@@ -203,7 +199,7 @@ public class PlayerStateManager {
         } else {
             players.remove(playerUuid);
         }
-        applyForcedState(player);
+        evaluateForcedState(player);
     }
 
     public void setForceDisabled(VoicechatPlugin plugin, UUID playerUuid, boolean forceDisabled) {
@@ -217,27 +213,15 @@ public class PlayerStateManager {
         } else {
             players.remove(playerUuid);
         }
-        applyForcedState(player);
-    }
-
-    private void applyForcedState(ServerPlayerEntity player) {
-        PlayerState state;
-        synchronized (this) {
-            state = states.get(player.getUUID());
-            // There is no state yet while the player is joining, it gets the forced state when it's created
-            if (state == null || !updateForcedState(state)) {
-                return;
-            }
-        }
-        broadcastState(player, state);
+        evaluateForcedState(player);
     }
 
     /**
      * @return if the forced state changed
      */
-    private boolean updateForcedState(PlayerState state) {
-        boolean forceMuted = !state.hasSpeakPermission() || isForced(forceMutedPlayers, state.getUuid());
-        boolean forceDisabled = !state.hasListenPermission() || isForced(forceDisabledPlayers, state.getUuid());
+    private boolean updateForcedState(ServerPlayerEntity player, PlayerState state) {
+        boolean forceMuted = !PermissionManager.INSTANCE.SPEAK_PERMISSION.hasPermission(player) || isForced(forceMutedPlayers, player.getUUID());
+        boolean forceDisabled = !PermissionManager.INSTANCE.LISTEN_PERMISSION.hasPermission(player) || isForced(forceDisabledPlayers, player.getUUID());
         if (state.isForceMuted() == forceMuted && state.isForceDisabled() == forceDisabled) {
             return false;
         }
