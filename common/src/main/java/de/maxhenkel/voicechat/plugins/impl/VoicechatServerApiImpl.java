@@ -23,7 +23,6 @@ import de.maxhenkel.voicechat.plugins.impl.packets.*;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
 import de.maxhenkel.voicechat.voice.common.SoundPacket;
 import de.maxhenkel.voicechat.voice.server.ClientConnection;
-import de.maxhenkel.voicechat.voice.server.PlayerHider;
 import de.maxhenkel.voicechat.voice.server.Server;
 import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -218,7 +217,7 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
         if (server == null) {
             return;
         }
-        server.getPlayerStateManager().hidePlayer(PlayerHider.of(plugin), player, observer);
+        server.getPlayerStateManager().hidePlayer(plugin, player, observer);
     }
 
     @Override
@@ -227,7 +226,7 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
         if (server == null) {
             return;
         }
-        server.getPlayerStateManager().showPlayer(PlayerHider.of(plugin), player, observer);
+        server.getPlayerStateManager().showPlayer(plugin, player, observer);
     }
 
     @Override
