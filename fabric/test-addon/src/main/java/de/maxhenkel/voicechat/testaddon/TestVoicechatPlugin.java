@@ -8,7 +8,6 @@ import de.maxhenkel.voicechat.api.events.CreateGroupEvent;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.InitializePlayerStateEvent;
 import de.maxhenkel.voicechat.api.events.LeaveGroupEvent;
-import de.maxhenkel.voicechat.api.events.PlayerForcedStateEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 
 import javax.annotation.Nullable;
@@ -32,7 +31,6 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
     @Override
     public void registerEvents(EventRegistration registration) {
         registration.registerEvent(VoicechatServerStartedEvent.class, event -> serverApi = event.getVoicechat());
-        registration.registerEvent(PlayerForcedStateEvent.class, this::onForcedState);
         registration.registerEvent(InitializePlayerStateEvent.class, this::onInitializePlayerState);
         registration.registerEvent(LeaveGroupEvent.class, this::onLeaveGroup);
         registration.registerEvent(CreateGroupEvent.class, this::onCreateGroup);
@@ -50,14 +48,18 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
         return true;
     }
 
-    public static void evaluateForcedState(UUID playerUuid) {
+    public static void updateForceMuted(UUID playerUuid) {
         if (serverApi == null) {
             return;
         }
-        VoicechatConnection connection = serverApi.getConnectionOf(playerUuid);
-        if (connection != null) {
-            connection.evaluateForcedState();
+        serverApi.setForceMuted(plugin, playerUuid, TestAddon.FORCE_MUTED.contains(playerUuid));
+    }
+
+    public static void updateForceDisabled(UUID playerUuid) {
+        if (serverApi == null) {
+            return;
         }
+        serverApi.setForceDisabled(plugin, playerUuid, TestAddon.FORCE_DISABLED.contains(playerUuid));
     }
 
     public static void updateHidden(UUID playerUuid) {
@@ -82,20 +84,16 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
         }
     }
 
-    private void onForcedState(PlayerForcedStateEvent event) {
-        UUID uuid = event.getConnection().getPlayer().getUuid();
-        if (TestAddon.FORCE_MUTED.contains(uuid)) {
-            event.forceMute();
-        }
-        if (TestAddon.FORCE_DISABLED.contains(uuid)) {
-            event.forceDisable();
-        }
-    }
-
     private void onInitializePlayerState(InitializePlayerStateEvent event) {
         UUID uuid = event.getPlayer().getUuid();
         if (TestAddon.HIDDEN.contains(uuid)) {
             event.getVoicechat().hidePlayer(this, uuid);
+        }
+        if (TestAddon.FORCE_MUTED.contains(uuid)) {
+            event.getVoicechat().setForceMuted(this, uuid, true);
+        }
+        if (TestAddon.FORCE_DISABLED.contains(uuid)) {
+            event.getVoicechat().setForceDisabled(this, uuid, true);
         }
     }
 
