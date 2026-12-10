@@ -25,6 +25,8 @@ public class PlayerState {
         this.muted = muted;
         this.disabled = disabled;
         this.disconnected = disconnected;
+        this.speakPermission = true;
+        this.listenPermission = true;
     }
 
     public UUID getUuid() {

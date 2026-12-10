@@ -24,7 +24,6 @@ public interface VoicechatConnection {
      * Joins this player to the provided group.
      *
      * @param group the group to join or <code>null</code> to leave the current group
-     * @throws IllegalStateException if called from within an event that modifies the state of a player itself
      */
     void setGroup(@Nullable Group group);
 
@@ -41,7 +40,6 @@ public interface VoicechatConnection {
      * <b>NOTE</b>: This method will only work for players that don't have the mod installed. See {@link #isInstalled()}.
      *
      * @param connected if the player should be shown as connected to voice chat
-     * @throws IllegalStateException if called from within an event that modifies the state of a player itself
      */
     void setConnected(boolean connected);
 
@@ -55,12 +53,11 @@ public interface VoicechatConnection {
      * <b>NOTE</b>: This method will only work for players that don't have the mod installed. See {@link #isInstalled()}.
      *
      * @param muted if the player should have the microphone muted icon
-     * @throws IllegalStateException if called from within an event that modifies the state of a player itself
      */
     void setMuted(boolean muted);
 
     /**
-     * See {@link de.maxhenkel.voicechat.api.events.PlayerForcedStateEvent}.
+     * See {@link VoicechatServerApi#setForceMuted(VoicechatPlugin, java.util.UUID, boolean)}.
      *
      * @return if the microphone of the player has been force muted by the server
      */
@@ -76,25 +73,15 @@ public interface VoicechatConnection {
      * <b>NOTE</b>: This method will only work for players that don't have the mod installed. See {@link #isInstalled()}.
      *
      * @param disabled if the player should have the voice chat disabled icon
-     * @throws IllegalStateException if called from within an event that modifies the state of a player itself
      */
     void setDisabled(boolean disabled);
 
     /**
-     * See {@link de.maxhenkel.voicechat.api.events.PlayerForcedStateEvent}.
+     * See {@link VoicechatServerApi#setForceDisabled(VoicechatPlugin, java.util.UUID, boolean)}.
      *
      * @return if the players voice chat has been force disabled by the server
      */
     boolean isForceDisabled();
-
-    /**
-     * Re-evaluates if the player is force muted or force disabled and emits a {@link de.maxhenkel.voicechat.api.events.PlayerForcedStateEvent}.
-     * <br/>
-     * Call this when the conditions your addon uses to force mute or force disable this player change.
-     *
-     * @throws IllegalStateException if called from within an event that modifies the state of a player itself
-     */
-    void evaluateForcedState();
 
     /**
      * @return if the player has a version of voice chat installed that is compatible with the server
