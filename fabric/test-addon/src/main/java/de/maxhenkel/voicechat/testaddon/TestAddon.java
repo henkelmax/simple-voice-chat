@@ -69,20 +69,20 @@ public class TestAddon implements ModInitializer {
         return 1;
     }
 
-    private static int toggle(CommandContext<CommandSource> context, Set<UUID> players, String key, Consumer<UUID> evaluate) throws CommandSyntaxException {
+    private static int toggle(CommandContext<CommandSource> context, Set<UUID> players, String key, Consumer<UUID> onToggle) throws CommandSyntaxException {
         ServerPlayerEntity player = EntityArgument.getPlayer(context, "target");
         UUID uuid = player.getUUID();
-        boolean forced = !players.remove(uuid);
-        if (forced) {
+        boolean enabled = !players.remove(uuid);
+        if (enabled) {
             players.add(uuid);
         }
-        evaluate.accept(uuid);
+        onToggle.accept(uuid);
         context.getSource().sendSuccess(new StringTextComponent("")
                 .append(player.getDisplayName())
                 .append(" ")
                 .append(key)
                 .append("=")
-                .append(String.valueOf(forced)), false);
+                .append(String.valueOf(enabled)), false);
         return 1;
     }
 
