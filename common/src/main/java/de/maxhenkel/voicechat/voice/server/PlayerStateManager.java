@@ -185,26 +185,20 @@ public class PlayerStateManager {
     }
 
     public void setForceMuted(VoicechatPlugin plugin, UUID playerUuid, boolean forceMuted) {
-        ServerPlayer player = voicechatServer.getServer().getPlayerList().getPlayer(playerUuid);
-        if (player == null) {
-            return;
-        }
-        Set<String> plugins = forceMutingPlugins.computeIfAbsent(playerUuid, uuid -> ConcurrentHashMap.newKeySet());
-        if (forceMuted) {
-            plugins.add(plugin.getPluginId());
-        } else {
-            plugins.remove(plugin.getPluginId());
-        }
-        evaluateForcedState(player);
+        setForced(forceMutingPlugins, plugin, playerUuid, forceMuted);
     }
 
     public void setForceDisabled(VoicechatPlugin plugin, UUID playerUuid, boolean forceDisabled) {
+        setForced(forceDisablingPlugins, plugin, playerUuid, forceDisabled);
+    }
+
+    private void setForced(Map<UUID, Set<String>> forcingPlugins, VoicechatPlugin plugin, UUID playerUuid, boolean forced) {
         ServerPlayer player = voicechatServer.getServer().getPlayerList().getPlayer(playerUuid);
         if (player == null) {
             return;
         }
-        Set<String> plugins = forceDisablingPlugins.computeIfAbsent(playerUuid, uuid -> ConcurrentHashMap.newKeySet());
-        if (forceDisabled) {
+        Set<String> plugins = forcingPlugins.computeIfAbsent(playerUuid, uuid -> ConcurrentHashMap.newKeySet());
+        if (forced) {
             plugins.add(plugin.getPluginId());
         } else {
             plugins.remove(plugin.getPluginId());
