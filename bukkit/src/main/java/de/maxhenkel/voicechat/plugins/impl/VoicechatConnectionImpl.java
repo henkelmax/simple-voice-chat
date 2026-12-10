@@ -69,7 +69,6 @@ public class VoicechatConnectionImpl implements VoicechatConnection {
         if (server == null) {
             return;
         }
-        server.getPlayerStateManager().checkIfStateCanBeModified();
         if (group == null) {
             server.getGroupManager().leaveGroup((Player) player.getPlayer());
             return;
@@ -100,7 +99,6 @@ public class VoicechatConnectionImpl implements VoicechatConnection {
             return;
         }
         PlayerStateManager manager = server.getPlayerStateManager();
-        manager.checkIfStateCanBeModified();
         PlayerState actualState = manager.getState(serverPlayer.getUniqueId());
         if (actualState == null) {
             return;
@@ -127,7 +125,6 @@ public class VoicechatConnectionImpl implements VoicechatConnection {
             return;
         }
         PlayerStateManager manager = server.getPlayerStateManager();
-        manager.checkIfStateCanBeModified();
         PlayerState actualState = manager.getState(serverPlayer.getUniqueId());
         if (actualState == null) {
             return;
@@ -159,7 +156,6 @@ public class VoicechatConnectionImpl implements VoicechatConnection {
             return;
         }
         PlayerStateManager manager = server.getPlayerStateManager();
-        manager.checkIfStateCanBeModified();
         PlayerState actualState = manager.getState(serverPlayer.getUniqueId());
         if (actualState == null) {
             return;
@@ -174,15 +170,6 @@ public class VoicechatConnectionImpl implements VoicechatConnection {
     @Override
     public boolean isForceDisabled() {
         return forceDisabled;
-    }
-
-    @Override
-    public void evaluateForcedState() {
-        Server server = Voicechat.SERVER.getServer();
-        if (server == null) {
-            return;
-        }
-        server.getPlayerStateManager().evaluateForcedState(serverPlayer);
     }
 
     @Override

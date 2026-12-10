@@ -295,13 +295,9 @@ public class Server extends Thread {
                         Voicechat.LOGGER.info("Successfully validated connection of player {}", connection.getPlayerUUID());
                         Player player = server.getPlayer(connection.getPlayerUUID());
                         if (player != null) {
-                            try {
-                                playerStateManager.onPlayerVoicechatConnect(player);
-                                PluginManager.instance().onPlayerConnected(player);
-                                playerStateManager.evaluateForcedState(player);
-                            } finally {
-                                connection.setInitialized(true);
-                            }
+                            playerStateManager.onPlayerVoicechatConnect(player);
+                            PluginManager.instance().onPlayerConnected(player);
+                            playerStateManager.evaluateForcedState(player);
                             Voicechat.LOGGER.info("Player {} ({}) successfully connected to voice chat", player.getName(), connection.getPlayerUUID());
                         }
                         sendPacket(new ConnectionCheckAckPacket(), connection);
@@ -524,10 +520,7 @@ public class Server extends Thread {
 
     private void pollPermissions() {
         for (ClientConnection connection : connections.values()) {
-            // The initial forced state evaluation needs to happen after the connected event
-            if (connection.isInitialized()) {
-                pollPermissions(connection.getPlayerUUID());
-            }
+            pollPermissions(connection.getPlayerUUID());
         }
         for (UUID audioSenderPlayer : AudioSenderImpl.getRegisteredPlayers()) {
             pollPermissions(audioSenderPlayer);
@@ -537,7 +530,7 @@ public class Server extends Thread {
     private void pollPermissions(UUID playerUuid) {
         Player player = server.getPlayer(playerUuid);
         if (player != null) {
-            playerStateManager.evaluateForcedStateIfPermissionsChanged(player);
+            playerStateManager.evaluateForcedState(player);
         }
     }
 
