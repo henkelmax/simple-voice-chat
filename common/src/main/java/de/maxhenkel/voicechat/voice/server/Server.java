@@ -587,7 +587,7 @@ public class Server extends Thread {
         }
     }
 
-    public void evaluateForcedState(UUID playerUuid) {
+    private void evaluateForcedState(UUID playerUuid) {
         ServerPlayer player = server.getPlayerList().getPlayer(playerUuid);
         if (player != null) {
             playerStateManager.evaluateForcedState(player);
