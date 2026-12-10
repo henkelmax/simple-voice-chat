@@ -23,6 +23,7 @@ import de.maxhenkel.voicechat.plugins.impl.packets.*;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
 import de.maxhenkel.voicechat.voice.common.SoundPacket;
 import de.maxhenkel.voicechat.voice.server.ClientConnection;
+import de.maxhenkel.voicechat.voice.server.PlayerHider;
 import de.maxhenkel.voicechat.voice.server.Server;
 import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 
@@ -203,6 +204,38 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
             return null;
         }
         return VoicechatConnectionImpl.fromPlayer(player);
+    }
+
+    @Override
+    public void hidePlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return;
+        }
+        server.getPlayerStateManager().hidePlayer(PlayerHider.of(plugin), player, observer);
+    }
+
+    @Override
+    public void showPlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return;
+        }
+        server.getPlayerStateManager().showPlayer(PlayerHider.of(plugin), player, observer);
+    }
+
+    @Override
+    public boolean isHidden(UUID player, UUID observer) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return false;
+        }
+        net.minecraft.server.level.ServerPlayer hiddenPlayer = server.getServer().getPlayerList().getPlayer(player);
+        net.minecraft.server.level.ServerPlayer observingPlayer = server.getServer().getPlayerList().getPlayer(observer);
+        if (hiddenPlayer == null || observingPlayer == null) {
+            return false;
+        }
+        return !server.getPlayerStateManager().canSee(observingPlayer, hiddenPlayer);
     }
 
     @Override

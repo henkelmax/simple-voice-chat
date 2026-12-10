@@ -1,13 +1,14 @@
 package de.maxhenkel.voicechat.testaddon;
 
+import de.maxhenkel.voicechat.api.VoicechatApi;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.events.CreateGroupEvent;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
+import de.maxhenkel.voicechat.api.events.InitializePlayerStateEvent;
 import de.maxhenkel.voicechat.api.events.LeaveGroupEvent;
 import de.maxhenkel.voicechat.api.events.PlayerForcedStateEvent;
-import de.maxhenkel.voicechat.api.events.PlayerVisibilityEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 
 import javax.annotation.Nullable;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class TestVoicechatPlugin implements VoicechatPlugin {
 
     private static VoicechatServerApi serverApi;
+    private static TestVoicechatPlugin plugin;
 
     @Override
     public String getPluginId() {
@@ -23,10 +25,15 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
     }
 
     @Override
+    public void initialize(VoicechatApi api) {
+        plugin = this;
+    }
+
+    @Override
     public void registerEvents(EventRegistration registration) {
         registration.registerEvent(VoicechatServerStartedEvent.class, event -> serverApi = event.getVoicechat());
         registration.registerEvent(PlayerForcedStateEvent.class, this::onForcedState);
-        registration.registerEvent(PlayerVisibilityEvent.class, this::onVisibility);
+        registration.registerEvent(InitializePlayerStateEvent.class, this::onInitializePlayerState);
         registration.registerEvent(LeaveGroupEvent.class, this::onLeaveGroup);
         registration.registerEvent(CreateGroupEvent.class, this::onCreateGroup);
     }
@@ -53,13 +60,25 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
         }
     }
 
-    public static void evaluateVisibility(UUID playerUuid) {
+    public static void updateHidden(UUID playerUuid) {
         if (serverApi == null) {
             return;
         }
-        VoicechatConnection connection = serverApi.getConnectionOf(playerUuid);
-        if (connection != null) {
-            connection.evaluateVisibility();
+        if (TestAddon.HIDDEN.contains(playerUuid)) {
+            serverApi.hidePlayer(plugin, playerUuid);
+        } else {
+            serverApi.showPlayer(plugin, playerUuid);
+        }
+    }
+
+    public static void setHiddenFrom(UUID playerUuid, UUID observerUuid, boolean hidden) {
+        if (serverApi == null) {
+            return;
+        }
+        if (hidden) {
+            serverApi.hidePlayer(plugin, playerUuid, observerUuid);
+        } else {
+            serverApi.showPlayer(plugin, playerUuid, observerUuid);
         }
     }
 
@@ -73,9 +92,10 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
         }
     }
 
-    private void onVisibility(PlayerVisibilityEvent event) {
-        if (TestAddon.HIDDEN.contains(event.getPlayer().getUuid())) {
-            event.hide();
+    private void onInitializePlayerState(InitializePlayerStateEvent event) {
+        UUID uuid = event.getPlayer().getUuid();
+        if (TestAddon.HIDDEN.contains(uuid)) {
+            event.getVoicechat().hidePlayer(this, uuid);
         }
     }
 
