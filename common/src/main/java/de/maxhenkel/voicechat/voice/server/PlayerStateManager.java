@@ -131,7 +131,7 @@ public class PlayerStateManager {
     }
 
     public synchronized void onPlayerShow(ServerPlayerEntity visibilityChangedPlayer, ServerPlayerEntity observingPlayer) {
-        if (isHidden(visibilityChangedPlayer.getUUID(), observingPlayer.getUUID())) {
+        if (isHiddenByPlugin(visibilityChangedPlayer.getUUID(), observingPlayer.getUUID())) {
             return;
         }
         PlayerState state = states.get(visibilityChangedPlayer.getUUID());
@@ -243,7 +243,7 @@ public class PlayerStateManager {
         syncVisibility(playerUuid, observerUuid);
     }
 
-    private boolean isHidden(UUID playerUuid, UUID observerUuid) {
+    private boolean isHiddenByPlugin(UUID playerUuid, UUID observerUuid) {
         for (PlayerHider hider : hiders.values()) {
             if (hider.hides(playerUuid, observerUuid)) {
                 return true;
@@ -293,7 +293,7 @@ public class PlayerStateManager {
         if (observer.getUUID().equals(player.getUUID())) {
             return true;
         }
-        return CommonCompatibilityManager.INSTANCE.canSee(observer, player) && !isHidden(player.getUUID(), observer.getUUID());
+        return CommonCompatibilityManager.INSTANCE.canSee(observer, player) && !isHiddenByPlugin(player.getUUID(), observer.getUUID());
     }
 
     @Nullable
