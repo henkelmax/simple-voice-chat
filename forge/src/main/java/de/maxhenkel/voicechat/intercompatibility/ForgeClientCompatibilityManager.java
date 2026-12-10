@@ -66,7 +66,7 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
 
     public void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
         event.getLayeredDraw().add(VOICECHAT_ICONS_LAYER, (gg, dt) -> {
-            renderHUDEvents.forEach(renderHUDEvent -> renderHUDEvent.render(gg, dt.getRealtimeDeltaTicks()));
+            renderHUDEvents.forEach(renderHUDEvent -> renderHUDEvent.render(gg));
         });
         event.getLayeredDraw().putBelow(ForgeLayeredDraw.VANILLA_ROOT, VOICECHAT_ICONS_LAYER, ForgeLayeredDraw.POTION_EFFECTS);
     }
