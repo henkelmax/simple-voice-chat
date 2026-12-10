@@ -205,6 +205,69 @@ public interface VoicechatServerApi extends VoicechatApi {
     }
 
     /**
+     * Same as calling {@link #hidePlayer(VoicechatPlugin, UUID, UUID)} with <code>null</code> as the observer.
+     *
+     * @param plugin the plugin that hides the player
+     * @param player the UUID of the player to hide
+     */
+    default void hidePlayer(VoicechatPlugin plugin, UUID player) {
+        hidePlayer(plugin, player, null);
+    }
+
+    /**
+     * Same as calling {@link #showPlayer(VoicechatPlugin, UUID, UUID)} with <code>null</code> as the observer.
+     *
+     * @param plugin the plugin that hid the player
+     * @param player the UUID of the player to show
+     */
+    default void showPlayer(VoicechatPlugin plugin, UUID player) {
+        showPlayer(plugin, player, null);
+    }
+
+    /**
+     * Hides the player from the observer in voice chat.
+     * <br/>
+     * Hidden players don't show up in the voice chat state of the observer.
+     * <br/>
+     * A player is hidden if a vanish plugin/mod or any voice chat plugin hides them.
+     * <br/>
+     * Hides are removed when the hidden player or the observer leaves the server.
+     * Use {@link de.maxhenkel.voicechat.api.events.InitializePlayerStateEvent} to hide a joining player before their state is broadcast.
+     * This can also be called at any point of time, but calling it on a player that's not online will just get ignored.
+     * <br/>
+     * <b>NOTE</b>: Hiding a player doesn't mean the player can't be heard anymore. If you want this, you need to implement this yourself.
+     *
+     * @param plugin   the plugin that hides the player - Used to not cause conflicts between plugins
+     * @param player   the UUID of the player to hide
+     * @param observer the UUID of the player that should not see the player - <code>null</code> to hide the player from everyone
+     */
+    void hidePlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer);
+
+    /**
+     * Removes the hide of {@link #hidePlayer(VoicechatPlugin, UUID, UUID)}.
+     * <br/>
+     * If this plugin hid the player from everyone, the player stays hidden from the observer.
+     * <br/>
+     * <b>NOTE</b>: This doesn't mean a player isn't hidden anymore. Other voice chat plugins or vanish plugins/mods can still have a player hidden.
+     *
+     * @param plugin   the plugin that hid the player
+     * @param player   the UUID of the player to show
+     * @param observer the UUID of the player that should see the player again - <code>null</code> to remove all hides of the player that this plugin created, including the hides from specific observers
+     */
+    void showPlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer);
+
+    /**
+     * Checks if the player is hidden from the observer in voice chat.
+     * <br/>
+     * This combines the hides of vanish plugins/mods and all voice chat plugins, see {@link #hidePlayer(VoicechatPlugin, UUID, UUID)}.
+     *
+     * @param player   the UUID of the player
+     * @param observer the UUID of the observer
+     * @return if the player is hidden from the observer - always <code>false</code> if one of them isn't online
+     */
+    boolean isHidden(UUID player, UUID observer);
+
+    /**
      * Creates a new group.
      *
      * @param name     the name of the group
