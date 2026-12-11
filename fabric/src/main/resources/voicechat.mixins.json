@@ -8,7 +8,7 @@
   ],
   "client": [
     "ConnectionAccessor",
-    "AvatarRendererMixin",
+    "EntityRendererMixin",
     "GameRendererMixin",
     "IntegratedServerMixin",
     "KeyboardMixin",
