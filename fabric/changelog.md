@@ -1,1 +1,1 @@
-- Fixed ViaFabric compatibility
+- Fixed name tag icon rendering
