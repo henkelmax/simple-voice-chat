@@ -1,1 +1,2 @@
-- Updated to 26.4
+- Fixed name tag icon rendering
+- Fixed voice chat icons not hidden when hiding the HUD

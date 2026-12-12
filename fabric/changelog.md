@@ -1,1 +1,1 @@
-- Updated to 26.4
+- Fixed name tag icon rendering
