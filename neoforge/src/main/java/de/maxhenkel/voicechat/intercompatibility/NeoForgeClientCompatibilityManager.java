@@ -11,7 +11,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -62,8 +62,8 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
     }
 
     @SubscribeEvent
-    public void onRenderOverlay(RenderGuiLayerEvent.Post event) {
-        if (!VanillaGuiLayers.HOTBAR.equals(event.getName())) {
+    public void onRenderOverlay(RenderHudLayerEvent.Post event) {
+        if (!VanillaHudLayers.HOTBAR.equals(event.getName())) {
             return;
         }
         renderHUDEvents.forEach(renderHUDEvent -> renderHUDEvent.render(event.getGuiGraphics()));
