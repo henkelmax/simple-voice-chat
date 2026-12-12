@@ -66,6 +66,9 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
         if (!VanillaGuiLayers.HOTBAR.equals(event.getName())) {
             return;
         }
+        if (Minecraft.getInstance().gui.hud.isHidden()) {
+            return;
+        }
         renderHUDEvents.forEach(renderHUDEvent -> renderHUDEvent.render(event.getGuiGraphics(), event.getPartialTick().getRealtimeDeltaTicks()));
     }
 
