@@ -67,7 +67,7 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
 
     public void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
         event.getLayeredDraw().add(VOICECHAT_ICONS_LAYER, (gg, dt) -> {
-            if (Minecraft.getInstance().gui.hud.isHidden()) {
+            if (Minecraft.getInstance().options.hideGui) {
                 return;
             }
             renderHUDEvents.forEach(renderHUDEvent -> renderHUDEvent.render(gg, dt.getRealtimeDeltaTicks()));
