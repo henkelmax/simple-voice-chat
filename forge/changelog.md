@@ -1,0 +1,1 @@
+- Fixed voice chat icons not hidden when hiding the HUD
