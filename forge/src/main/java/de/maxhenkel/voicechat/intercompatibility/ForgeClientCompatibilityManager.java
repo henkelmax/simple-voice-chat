@@ -6,6 +6,8 @@ import de.maxhenkel.voicechat.voice.client.ClientVoicechatConnection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.util.InputMappings;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.resources.IPackFinder;
 import net.minecraft.resources.ResourcePackList;
@@ -62,7 +64,22 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
         if (minecraft.player == null || event.getEntity().isInvisibleTo(minecraft.player)) {
             return;
         }
+        event.getMatrixStack().pushPose();
+        if (isScoreShownBelowName(event.getEntity())) {
+            event.getMatrixStack().translate(0D, 9F * 1.15F * 0.025F, 0D);
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getEntity(), event.getContent(), event.getMatrixStack(), event.getRenderTypeBuffer(), event.getPackedLight()));
+        event.getMatrixStack().popPose();
+    }
+
+    private boolean isScoreShownBelowName(Entity entity) {
+        if (!(entity instanceof PlayerEntity)) {
+            return false;
+        }
+        if (minecraft.getEntityRenderDispatcher().distanceToSqr(entity) >= 100D) {
+            return false;
+        }
+        return ((PlayerEntity) entity).getScoreboard().getDisplayObjective(2) != null;
     }
 
     @SubscribeEvent
