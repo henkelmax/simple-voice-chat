@@ -59,7 +59,12 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
     }
 
     public void onRenderName(net.minecraftforge.client.event.RenderNameTagEvent event) {
+        event.getPoseStack().pushPose();
+        if (event.getScoreContent() != null) {
+            event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getState(), event.getCameraState(), event.getPoseStack(), event.getNodeCollector()));
+        event.getPoseStack().popPose();
     }
 
     private static final Identifier VOICECHAT_ICONS_LAYER = Identifier.fromNamespaceAndPath(Voicechat.MODID, "icons");
