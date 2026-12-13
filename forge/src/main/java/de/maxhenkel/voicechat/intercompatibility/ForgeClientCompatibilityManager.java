@@ -7,6 +7,7 @@ import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.voice.client.ClientVoicechatConnection;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
@@ -63,7 +64,12 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
 
     @SubscribeEvent
     public void onRenderName(net.minecraftforge.client.event.RenderNameTagEvent event) {
+        event.getPoseStack().pushPose();
+        if (event.getState() instanceof PlayerRenderState state && state.scoreText != null) {
+            event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getState(), event.getContent(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
+        event.getPoseStack().popPose();
     }
 
     private static final ResourceLocation VOICECHAT_ICONS_LAYER = ResourceLocation.fromNamespaceAndPath(Voicechat.MODID, "icons");
