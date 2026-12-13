@@ -53,7 +53,6 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
     }
 
     public void onRenderName(Entity entity, String str, double x, double y, double z, int maxDistance) {
-        renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(entity, str, x, y, z, maxDistance));
         //TODO Check if player can be seen
         if (minecraft.player == null /*|| entity.isInvisibleTo(minecraft.player)*/) {
             return;
