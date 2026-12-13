@@ -9,6 +9,7 @@ import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -19,7 +20,7 @@ public class ForgeVoicechatClientMod extends VoicechatClient {
     public ForgeVoicechatClientMod(FMLJavaModLoadingContext context) {
         this.context = context;
         ForgeClientCompatibilityManager clientCompatibilityManager = (ForgeClientCompatibilityManager) ClientCompatibilityManager.INSTANCE;
-        RenderNameTagEvent.BUS.addListener(clientCompatibilityManager::onRenderName);
+        RenderNameTagEvent.BUS.addListener(Priority.LOWEST, clientCompatibilityManager::onRenderName);
         AddGuiOverlayLayersEvent.getBus(context.getModBusGroup()).addListener(clientCompatibilityManager::onAddGuiOverlayLayers);
         InputEvent.Key.BUS.addListener(clientCompatibilityManager::onKey);
         InputEvent.MouseButton.Pre.BUS.addListener(clientCompatibilityManager::onMouse);

@@ -59,6 +59,9 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
     }
 
     public void onRenderName(net.minecraftforge.client.event.RenderNameTagEvent event) {
+        if (event.getResult().isDenied()) {
+            return;
+        }
         event.getPoseStack().pushPose();
         if (event.getState() instanceof PlayerRenderState state && state.scoreText != null) {
             event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
