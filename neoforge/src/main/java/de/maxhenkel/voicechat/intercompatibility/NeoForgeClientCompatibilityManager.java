@@ -6,6 +6,7 @@ import de.maxhenkel.voicechat.events.ClientVoiceChatDisconnectedEvent;
 import de.maxhenkel.voicechat.voice.client.ClientVoicechatConnection;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -13,6 +14,8 @@ import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Team;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -60,9 +63,12 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
         keyMappings = new CopyOnWriteArrayList<>();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderName(net.neoforged.neoforge.client.event.RenderNameTagEvent event) {
-        if (minecraft.player == null || event.getEntity().isInvisibleTo(minecraft.player)) {
+        if (event.canRender().isFalse()) {
+            return;
+        }
+        if (event.canRender().isDefault() && !shouldShowName(event.getEntity())) {
             return;
         }
         event.getPoseStack().pushPose();
@@ -81,6 +87,30 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
             return false;
         }
         return player.getScoreboard().getDisplayObjective(DisplaySlot.BELOW_NAME) != null;
+    }
+
+    // See LivingEntityRenderer.shouldShowName
+    private boolean shouldShowName(Entity entity) {
+        double distanceSq = minecraft.getEntityRenderDispatcher().distanceToSqr(entity);
+        float maxDistance = entity.isDiscrete() ? 32F : 64F;
+        if (distanceSq >= maxDistance * maxDistance) {
+            return false;
+        }
+        LocalPlayer player = minecraft.player;
+        boolean visible = !entity.isInvisibleTo(player);
+        if (entity != player) {
+            Team team = entity.getTeam();
+            Team playerTeam = player.getTeam();
+            if (team != null) {
+                return switch (team.getNameTagVisibility()) {
+                    case ALWAYS -> visible;
+                    case NEVER -> false;
+                    case HIDE_FOR_OTHER_TEAMS -> playerTeam == null ? visible : team.isAlliedTo(playerTeam) && (team.canSeeFriendlyInvisibles() || visible);
+                    case HIDE_FOR_OWN_TEAM -> playerTeam == null ? visible : !team.isAlliedTo(playerTeam) && visible;
+                };
+            }
+        }
+        return Minecraft.renderNames() && entity != minecraft.getCameraEntity() && visible && !entity.isVehicle();
     }
 
     @SubscribeEvent
