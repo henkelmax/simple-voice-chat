@@ -6,6 +6,7 @@ import de.maxhenkel.voicechat.events.ClientVoiceChatDisconnectedEvent;
 import de.maxhenkel.voicechat.voice.client.ClientVoicechatConnection;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -59,7 +60,12 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
 
     @SubscribeEvent
     public void onRenderName(net.neoforged.neoforge.client.event.RenderNameTagEvent.DoRender event) {
+        event.getPoseStack().pushPose();
+        if (event.getEntityRenderState() instanceof PlayerRenderState state && state.scoreText != null) {
+            event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getEntityRenderState(), event.getContent(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
+        event.getPoseStack().popPose();
     }
 
     @SubscribeEvent
