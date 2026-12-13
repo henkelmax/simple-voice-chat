@@ -21,6 +21,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.net.SocketAddress;
@@ -63,8 +64,11 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
         keyMappings = new CopyOnWriteArrayList<>();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderName(net.minecraftforge.client.event.RenderNameTagEvent event) {
+        if (event.getResult().isDenied()) {
+            return;
+        }
         event.getPoseStack().pushPose();
         if (event.getState() instanceof PlayerRenderState state && state.scoreText != null) {
             event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);

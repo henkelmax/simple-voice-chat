@@ -11,6 +11,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.RepositorySource;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -58,8 +59,11 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
         keyMappings = new CopyOnWriteArrayList<>();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderName(net.neoforged.neoforge.client.event.RenderNameTagEvent.DoRender event) {
+        if (event.isCanceled()) {
+            return;
+        }
         event.getPoseStack().pushPose();
         if (event.getEntityRenderState() instanceof PlayerRenderState state && state.scoreText != null) {
             event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
