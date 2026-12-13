@@ -60,6 +60,9 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
     }
 
     public void onRenderName(net.minecraftforge.client.event.RenderNameTagEvent event) {
+        if (event.getContent() == null) {
+            return;
+        }
         event.getPoseStack().pushPose();
         if (event.getScoreContent() != null) {
             event.getPoseStack().translate(0F, 9F * 1.15F * 0.025F, 0F);
