@@ -58,6 +58,9 @@ public class NeoForgeClientCompatibilityManager extends ClientCompatibilityManag
 
     @SubscribeEvent
     public void onRenderName(net.neoforged.neoforge.client.event.RenderNameTagEvent.DoRender event) {
+        if (event.getContent() != event.getEntityRenderState().nameTag) {
+            return;
+        }
         renderNameplateEvents.forEach(renderNameplateEvent -> renderNameplateEvent.render(event.getEntityRenderState(), event.getCameraRenderState(), event.getPoseStack(), event.getSubmitNodeCollector()));
     }
 
