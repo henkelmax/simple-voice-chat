@@ -4,6 +4,7 @@ import de.maxhenkel.voicechat.events.ClientVoiceChatConnectedEvent;
 import de.maxhenkel.voicechat.events.ClientVoiceChatDisconnectedEvent;
 import de.maxhenkel.voicechat.voice.client.ClientVoicechatConnection;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.player.ClientPlayerEntity;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.util.InputMappings;
 import net.minecraft.entity.Entity;
@@ -11,6 +12,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.resources.IPackFinder;
 import net.minecraft.resources.ResourcePackList;
+import net.minecraft.scoreboard.Team;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
@@ -18,6 +20,8 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 
@@ -59,9 +63,12 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
         publishServerEvents = new CopyOnWriteArrayList<>();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderName(net.minecraftforge.client.event.RenderNameplateEvent event) {
-        if (minecraft.player == null || event.getEntity().isInvisibleTo(minecraft.player)) {
+        if (event.getResult() == Event.Result.DENY) {
+            return;
+        }
+        if (event.getResult() != Event.Result.ALLOW && !shouldShowName(event.getEntity())) {
             return;
         }
         event.getMatrixStack().pushPose();
@@ -80,6 +87,34 @@ public class ForgeClientCompatibilityManager extends ClientCompatibilityManager 
             return false;
         }
         return ((PlayerEntity) entity).getScoreboard().getDisplayObjective(2) != null;
+    }
+
+    // See LivingRenderer.shouldShowName
+    private boolean shouldShowName(Entity entity) {
+        double distanceSq = minecraft.getEntityRenderDispatcher().distanceToSqr(entity);
+        float maxDistance = entity.isDiscrete() ? 32F : 64F;
+        if (distanceSq >= maxDistance * maxDistance) {
+            return false;
+        }
+        ClientPlayerEntity player = minecraft.player;
+        boolean visible = !entity.isInvisibleTo(player);
+        if (entity != player) {
+            Team team = entity.getTeam();
+            Team playerTeam = player.getTeam();
+            if (team != null) {
+                switch (team.getNameTagVisibility()) {
+                    case ALWAYS:
+                        return visible;
+                    case NEVER:
+                        return false;
+                    case HIDE_FOR_OTHER_TEAMS:
+                        return playerTeam == null ? visible : team.isAlliedTo(playerTeam) && (team.canSeeFriendlyInvisibles() || visible);
+                    case HIDE_FOR_OWN_TEAM:
+                        return playerTeam == null ? visible : !team.isAlliedTo(playerTeam) && visible;
+                }
+            }
+        }
+        return Minecraft.renderNames() && entity != minecraft.getCameraEntity() && visible && !entity.isVehicle();
     }
 
     @SubscribeEvent
