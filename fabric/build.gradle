@@ -92,3 +92,9 @@ tasks.named("runServer", JavaExec).configure {
         languageVersion = JavaLanguageVersion.of(java_version)
     }
 }
+
+loom.runs.client {
+    ['auth', 'account', 'session', 'services'].each {
+        systemProperties.put("minecraft.api.${it}.host", 'https://noop.invalid')
+    }
+}

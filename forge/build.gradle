@@ -71,3 +71,9 @@ compileJava.dependsOn generateJava
 shadowJar {
     relocate 'org.concentus', 'de.maxhenkel.voicechat.concentus'
 }
+
+minecraft.runs.named('client') {
+    ['auth', 'account', 'session', 'services'].each {
+        systemProperty "minecraft.api.${it}.host", 'https://noop.invalid'
+    }
+}
