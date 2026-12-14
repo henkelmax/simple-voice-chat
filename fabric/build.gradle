@@ -37,7 +37,6 @@ dependencies {
     }
     implementation "maven.modrinth:vanish:${vanish_version}"
 
-    implementation "me.lucko:fabric-permissions-api:${fabric_permission_api_version}"
     compileOnly "com.viaversion:viaversion-common:${viaversion_version}"
 
     implementation "org.concentus:Concentus:${concentus_version}"
