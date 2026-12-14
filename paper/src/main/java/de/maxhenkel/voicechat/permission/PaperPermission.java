@@ -1,6 +1,10 @@
 package de.maxhenkel.voicechat.permission;
 
+import io.papermc.paper.command.brigadier.BukkitPermissionPredicate;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+
+import java.util.function.Predicate;
 
 public class PaperPermission implements Permission {
 
@@ -20,6 +24,11 @@ public class PaperPermission implements Permission {
     @Override
     public PermissionType getPermissionType() {
         return type;
+    }
+
+    @Override
+    public Predicate<CommandSourceStack> getCommandRequirement() {
+        return new BukkitPermissionPredicate<>(node.getName());
     }
 
     public org.bukkit.permissions.Permission getNode() {

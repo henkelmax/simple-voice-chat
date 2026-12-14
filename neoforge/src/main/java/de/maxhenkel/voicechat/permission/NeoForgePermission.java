@@ -1,8 +1,11 @@
 package de.maxhenkel.voicechat.permission;
 
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
+
+import java.util.function.Predicate;
 
 public class NeoForgePermission implements Permission {
 
@@ -22,6 +25,11 @@ public class NeoForgePermission implements Permission {
     @Override
     public PermissionType getPermissionType() {
         return type;
+    }
+
+    @Override
+    public Predicate<CommandSourceStack> getCommandRequirement() {
+        return type.getCommandRequirement();
     }
 
     public PermissionNode<Boolean> getNode() {

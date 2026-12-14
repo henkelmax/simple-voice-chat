@@ -26,9 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.Permissions;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -46,8 +44,7 @@ public class VoicechatCommands {
         literalBuilder.executes(commandSource -> help(dispatcher, commandSource));
         literalBuilder.then(Commands.literal("help").executes(commandSource -> help(dispatcher, commandSource)));
 
-        //TODO Fix when Fabric API was updated
-        literalBuilder.then(Commands.literal("test").requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_ADMIN))).then(Commands.argument("target", EntityArgument.player()).executes((commandSource) -> {
+        literalBuilder.then(Commands.literal("test").requires(PermissionManager.INSTANCE.ADMIN_PERMISSION.getCommandRequirement()).then(Commands.argument("target", EntityArgument.player()).executes((commandSource) -> {
             if (checkNoVoicechat(commandSource)) {
                 return 0;
             }
