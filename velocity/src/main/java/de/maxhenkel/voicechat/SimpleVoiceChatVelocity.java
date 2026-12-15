@@ -9,6 +9,7 @@ import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyReloadEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
+import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.Player;
@@ -36,7 +37,8 @@ import java.util.logging.Logger;
         version = VoiceProxy.MOD_VERSION,
         authors = {"NilaTheDragon", "Max Henkel"},
         url = "https://github.com/henkelmax/simple-voice-chat",
-        description = "Run multiple servers with Simple Voice Chat behind a single public port"
+        description = "Run multiple servers with Simple Voice Chat behind a single public port",
+        dependencies = {@Dependency(id = "viaversion", optional = true)}
 )
 public class SimpleVoiceChatVelocity extends VoiceProxy {
 

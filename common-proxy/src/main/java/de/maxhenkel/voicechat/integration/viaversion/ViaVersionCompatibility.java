@@ -17,6 +17,8 @@ public class ViaVersionCompatibility {
             "set_group",
             "leave_group",
             "secret",
+            "player_states", // Kept for clients that use <21 or <2.7
+            "player_state", // Kept for clients that use <21 or <2.7
             "states",
             "state",
             "remove_state",
