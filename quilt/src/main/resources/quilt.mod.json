@@ -73,29 +73,5 @@
     "links": {
       "modmenu.discord": "https://discord.gg/4dH2zwTmyX"
     }
-  },
-  "multiconnect": {
-    "custom_payloads": {
-      "allowed_clientbound": "voicechat:*",
-      "allowed_serverbound": "voicechat:*",
-      "clientbound_112_names": {
-        "voicechat:client_state": "vc:client_state",
-        "voicechat:request_secret": "vc:request_secret",
-        "voicechat:create_group": "vc:create_group",
-        "voicechat:set_group": "vc:set_group",
-        "voicechat:leave_group": "vc:leave_group"
-      },
-      "serverbound_112_names": {
-        "voicechat:secret": "vc:secret",
-        "voicechat:state": "vc:state",
-        "voicechat:states": "vc:states",
-        "voicechat:remove_state": "vc:remove_state",
-        "voicechat:add_group": "vc:add_group",
-        "voicechat:remove_group": "vc:remove_group",
-        "voicechat:joined_group": "vc:joined_group",
-        "voicechat:add_category": "vc:add_category",
-        "voicechat:remove_category": "vc:remove_category"
-      }
-    }
   }
 }
