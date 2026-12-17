@@ -173,7 +173,6 @@
   "cloth_config.voicechat.category.general": "Ĝeneralaj",
   "cloth_config.voicechat.category.audio": "Sono",
   "cloth_config.voicechat.category.hud_icons": "Fasadaj bildetoj",
-  "cloth_config.voicechat.category.group_chat_icons": "Grupaj bildetoj",
   "cloth_config.voicechat.category.ingame_menu": "Enluda menuo",
   "cloth_config.voicechat.config.recording_destination": "Registraĵujo",
   "cloth_config.voicechat.config.recording_destination.description": "La dosierujo en kiu konservendas la registraĵoj.\nLasu malplena por uzi la defaŭltan dosierujon.",
