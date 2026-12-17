@@ -148,7 +148,7 @@
   "message.voicechat.onboarding.ptt.button_description": "Натисніть, щоб перепризначити",
   "message.voicechat.onboarding.final": "Завершити налаштування",
   "message.voicechat.onboarding.final.description.success": "Ви успішно налаштували голосовий чат! \n\nВідкрийте меню голосового чату за допомогою %s.",
-  "message.voicechat.onboarding.final.description.ptt": "Утримуйте % під час розмови, щоб скористатися голосовим чатом.",
+  "message.voicechat.onboarding.final.description.ptt": "Утримуйте %s під час розмови, щоб скористатися голосовим чатом.",
   "message.voicechat.onboarding.final.description.voice": "При виході з цього екрана звук буде вимкнено. Натисніть %s, щоб увімкнути звук.",
   "message.voicechat.onboarding.final.description.configuration": "Ви завжди можете змінити всі налаштування в меню голосового чату.\nПрив'язки клавіш можна змінити так само, як і будь-яку іншу прив'язку в грі.",
   "message.voicechat.onboarding.final.finish_setup": "Закінчити налаштування",
