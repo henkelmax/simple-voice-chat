@@ -1,7 +1,6 @@
 package de.maxhenkel.voicechat.mixin;
 
 import de.maxhenkel.voicechat.events.RenderEvents;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
