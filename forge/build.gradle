@@ -8,10 +8,15 @@ apply plugin: 'mod-update'
 apply from: "https://raw.githubusercontent.com/henkelmax/mod-gradle-scripts/${mod_gradle_script_version}/mod.gradle"
 
 processResources {
+    def templateProperties = [
+            'mod_version': mod_version,
+            'api_version': project(':api').version,
+            'minecraft_version': minecraft_version
+    ]
+    // Trigger gradle regenerating the files in case something changes
+    inputs.properties(templateProperties)
     filesMatching('**/*.info') {
-        expand 'mod_version': mod_version,
-                'api_version': project(':api').version,
-                'minecraft_version': minecraft_version
+        expand templateProperties
     }
 }
 
