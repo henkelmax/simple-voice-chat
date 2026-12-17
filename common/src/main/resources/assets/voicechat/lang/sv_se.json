@@ -99,6 +99,7 @@
   "message.voicechat.macos_no_mic_permission": "Ingen behörighet att komma åt din mikrofon. Öppna Systeminställningar > Sekretess och Säkerhet och kontrollera åtkomstalternativen där",
   "message.voicechat.macos_unsupported_launcher": "Din programstartare stöder inte macOS-mikrofonbehörigheter",
   "message.voicechat.player_no_voicechat": "%s har inte %s installerad",
+  "message.voicechat.player_not_found": "Ingen spelare hittades",
   "message.voicechat.mute.enabled": "Tryck för att slå på mikrofonen",
   "message.voicechat.mute.disabled": "Tryck för att stänga av mikrofonen",
   "message.voicechat.disable.enabled": "Tryck för att aktivera alla röstchattljud",

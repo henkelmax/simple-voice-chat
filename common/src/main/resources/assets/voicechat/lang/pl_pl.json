@@ -99,6 +99,7 @@
   "message.voicechat.macos_no_mic_permission": "Brak uprawnień dostępu do Twojego mikrofonu. Otwórz Ustawienia systemowe > Prywatność i ochrona, a następnie sprawdź tam opcje dostępu",
   "message.voicechat.macos_unsupported_launcher": "Twój launcher nie obsługuje uprawnień mikrofonu systemu macOS",
   "message.voicechat.player_no_voicechat": "Gracz %s nie ma zainstalowanego moda %s",
+  "message.voicechat.player_not_found": "Nie znaleziono gracza",
   "message.voicechat.mute.enabled": "Naciśnij, aby wyłączyć wyciszenie swojego mikrofonu.",
   "message.voicechat.mute.disabled": "Naciśnij, aby wyciszyć swój mikrofon.",
   "message.voicechat.disable.enabled": "Naciśnij, aby włączyć czat głosowy.",
