@@ -131,7 +131,7 @@ public class ClientConfig {
                 );
         muted = builder
                 .booleanEntry("muted", true,
-                        "If the microphone is muted (only relevant for the voice activation method)"
+                        "If the microphone is muted"
                 );
         disabled = builder
                 .booleanEntry("disabled", false,
