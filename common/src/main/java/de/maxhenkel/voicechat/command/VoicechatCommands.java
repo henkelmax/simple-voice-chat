@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager;
-import de.maxhenkel.voicechat.permission.Permission;
 import de.maxhenkel.voicechat.permission.PermissionManager;
 import de.maxhenkel.voicechat.util.FallbackTranslations;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
@@ -27,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -287,15 +285,6 @@ public class VoicechatCommands {
         } catch (Exception e) {
             commandSource.getSource().sendFailure(Component.literal(Voicechat.TRANSLATIONS.playerCommandMessage.get()));
             return true;
-        }
-    }
-
-    //TODO Check
-    private static boolean checkPermission(CommandSourceStack stack, Permission permission) {
-        try {
-            return permission.hasPermission(stack.getPlayerOrException());
-        } catch (CommandSyntaxException e) {
-            return stack.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(PermissionLevel.ADMINS));
         }
     }
 
