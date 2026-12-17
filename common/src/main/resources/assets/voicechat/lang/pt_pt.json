@@ -99,6 +99,7 @@
   "message.voicechat.macos_no_mic_permission": "Sem permissão de microfone. Verifique as configurações de Segurança e Privacidade",
   "message.voicechat.macos_unsupported_launcher": "Seu launcher não oferece suporte a permissões de microfone do macOS",
   "message.voicechat.player_no_voicechat": "%s não tem %s instalado",
+  "message.voicechat.player_not_found": "Não foi encontrado nenhum jogador",
   "message.voicechat.mute.enabled": "Pressione para ativar o som do microfone",
   "message.voicechat.mute.disabled": "Pressione para silenciar seu microfone",
   "message.voicechat.disable.enabled": "Pressione para ativar todos os sons do chat de voz",

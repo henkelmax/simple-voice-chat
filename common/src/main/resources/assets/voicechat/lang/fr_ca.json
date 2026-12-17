@@ -28,6 +28,7 @@
   "message.voicechat.client_not_connected": "Pas de client connecté",
   "message.voicechat.icons_hidden": "Icône du chat vocal cachée",
   "message.voicechat.icons_visible": "Icône du chat vocal visible",
+  "message.voicechat.player_not_found": "Aucun joueur n'a été trouvé",
   "message.voicechat.press_to_reassign_key": "Appuyez pour réassigner la touche",
   "message.voicechat.set_up": "Appuyez sur %s pour configurer",
   "message.voicechat.onboarding.reset": "L'assistance de configuration a été réinitialisée",
