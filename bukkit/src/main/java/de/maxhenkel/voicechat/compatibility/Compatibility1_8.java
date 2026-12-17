@@ -1,6 +1,7 @@
 package de.maxhenkel.voicechat.compatibility;
 
 import de.maxhenkel.voicechat.BukkitVersion;
+import de.maxhenkel.voicechat.FallbackTranslations;
 import de.maxhenkel.voicechat.util.Key;
 import org.bukkit.entity.Player;
 import org.json.JSONArray;
@@ -37,6 +38,7 @@ public class Compatibility1_8 extends JsonMessageBaseCompatibility {
     public static String constructTranslationMessage(String key, String... args) {
         JSONObject msg = new JSONObject();
         msg.put("translate", key);
+        msg.put("fallback", FallbackTranslations.FALLBACK_TRANSLATIONS.get(key));
         msg.put("with", args);
         return msg.toString();
     }
@@ -99,6 +101,7 @@ public class Compatibility1_8 extends JsonMessageBaseCompatibility {
     public static String constructIncompatibleMessage(String pluginVersion, String pluginName) {
         JSONObject msg = new JSONObject();
         msg.put("translate", "message.voicechat.incompatible_version");
+        msg.put("fallback", FallbackTranslations.FALLBACK_TRANSLATIONS.get("message.voicechat.incompatible_version"));
         JSONArray with = new JSONArray();
 
         JSONObject version = new JSONObject();
