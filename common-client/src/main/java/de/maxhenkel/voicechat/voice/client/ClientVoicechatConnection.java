@@ -124,7 +124,7 @@ public class ClientVoicechatConnection extends Thread {
                     client.processSoundPacket(packet);
                 } else if (in.getPacket() instanceof PingPacket) {
                     PingPacket packet = (PingPacket) in.getPacket();
-                    Voicechat.LOGGER.info("Received ping {}, sending pong...", packet.getId());
+                    Voicechat.LOGGER.debug("Received ping {}, sending pong...", packet.getId());
                     sendToServer(new NetworkMessage(packet));
                 } else if (in.getPacket() instanceof KeepAlivePacket) {
                     lastKeepAlive = Utils.getMilliseconds();
