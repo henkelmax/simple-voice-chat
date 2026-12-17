@@ -1,3 +1,1 @@
-- Fixed name tag icon rendering
-- Fixed crash with newer NeoForge versions
-- Fixed voice chat icons not hidden when hiding the HUD
+- Added support for 26.4.1

@@ -1,1 +1,1 @@
-- Fixed ViaFabric compatibility
+- Added support for 26.4.1

@@ -1,2 +1,1 @@
-- Fixed ViaFabric compatibility
-- Fixed name tag icon rendering
+- Added support for 26.4.1
