@@ -22,3 +22,5 @@
 - Added UDP packet rate limiting
 - Fixed some systems breaking when the system time changes
 - Added `backwards_compatibility` config option
+- Reworked test command
+- Add packet loss percentage to test command

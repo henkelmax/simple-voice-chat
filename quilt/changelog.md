@@ -30,3 +30,5 @@
 - Fixed speaker icon flashing after stopping to whisper
 - Fixed "Other" volume category not working
 - Added `backwards_compatibility` config option
+- Reworked test command
+- Add packet loss percentage to test command
