@@ -10,6 +10,7 @@ import de.maxhenkel.voicechat.net.NetManager;
 import de.maxhenkel.voicechat.net.PacketRateLimiter;
 import de.maxhenkel.voicechat.net.SecretPacket;
 import de.maxhenkel.voicechat.plugins.PluginManager;
+import de.maxhenkel.voicechat.util.FallbackTranslations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -58,20 +59,33 @@ public class ServerVoiceEvents {
         if (clientCompatibilityVersion <= 6) {
             return Component.literal(Voicechat.TRANSLATIONS.voicechatNotCompatibleMessage.get().formatted(BuildConstants.MOD_COMPATIBLE_VERSION, CommonCompatibilityManager.INSTANCE.getModName()));
         } else {
-            return Component.translatableWithFallback("message.voicechat.incompatible_version",
-                    "Your voice chat client version is not compatible with the server-side version.\nPlease install version %s of %s.",
+            return FallbackTranslations.translatable("message.voicechat.incompatible_version",
                     Component.literal(BuildConstants.MOD_COMPATIBLE_VERSION).withStyle(ChatFormatting.BOLD),
                     Component.literal(CommonCompatibilityManager.INSTANCE.getModName()).withStyle(ChatFormatting.BOLD));
         }
     }
 
     public boolean isCompatible(ServerPlayer player) {
-        return isCompatible(player.getUUID());
+        return isCompatible(player, false);
+    }
+
+    public boolean isCompatible(ServerPlayer player, boolean ignoreLegacy) {
+        return isCompatible(player.getUUID(), ignoreLegacy);
     }
 
     public boolean isCompatible(UUID playerUuid) {
+        return isCompatible(playerUuid, false);
+    }
+
+    public boolean isCompatible(UUID playerUuid, boolean ignoreLegacy) {
         int compatibilityVersion = getCompatibilityVersion(playerUuid);
-        return compatibilityVersion == Voicechat.COMPATIBILITY_VERSION || LegacyCompatibility.isSupported(compatibilityVersion);
+        if (compatibilityVersion == Voicechat.COMPATIBILITY_VERSION) {
+            return true;
+        }
+        if (ignoreLegacy) {
+            return false;
+        }
+        return LegacyCompatibility.isSupported(compatibilityVersion);
     }
 
     /**
