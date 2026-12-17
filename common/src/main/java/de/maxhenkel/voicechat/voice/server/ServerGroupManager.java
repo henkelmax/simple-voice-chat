@@ -32,7 +32,7 @@ public class ServerGroupManager {
                 return;
             }
             if (!PermissionManager.INSTANCE.GROUPS_PERMISSION.hasPermission(player)) {
-                player.displayClientMessage(FallbackTranslations.translatable("message.voicechat.no_group_permission"), true);
+                player.displayClientMessage(FallbackTranslations.translatable(player, "message.voicechat.no_group_permission"), true);
                 return;
             }
             joinGroup(groups.get(packet.getGroup()), player, packet.getPassword());
@@ -42,7 +42,7 @@ public class ServerGroupManager {
                 return;
             }
             if (!PermissionManager.INSTANCE.GROUPS_PERMISSION.hasPermission(player)) {
-                player.displayClientMessage(FallbackTranslations.translatable("message.voicechat.no_group_permission"), true);
+                player.displayClientMessage(FallbackTranslations.translatable(player, "message.voicechat.no_group_permission"), true);
                 return;
             }
             if (!Voicechat.GROUP_REGEX.matcher(packet.getName()).matches()) {
