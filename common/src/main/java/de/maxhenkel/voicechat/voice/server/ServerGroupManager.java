@@ -8,9 +8,9 @@ import de.maxhenkel.voicechat.net.NetManager;
 import de.maxhenkel.voicechat.net.RemoveGroupPacket;
 import de.maxhenkel.voicechat.permission.PermissionManager;
 import de.maxhenkel.voicechat.plugins.PluginManager;
+import de.maxhenkel.voicechat.util.FallbackTranslations;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.text.TextComponentTranslation;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -33,7 +33,7 @@ public class ServerGroupManager {
                 return;
             }
             if (!PermissionManager.INSTANCE.GROUPS_PERMISSION.hasPermission(player)) {
-                player.sendStatusMessage(new TextComponentTranslation("message.voicechat.no_group_permission"), true);
+                player.sendStatusMessage(FallbackTranslations.translatable(player, "message.voicechat.no_group_permission"), true);
                 return;
             }
             joinGroup(groups.get(packet.getGroup()), player, packet.getPassword());
@@ -43,7 +43,7 @@ public class ServerGroupManager {
                 return;
             }
             if (!PermissionManager.INSTANCE.GROUPS_PERMISSION.hasPermission(player)) {
-                player.sendStatusMessage(new TextComponentTranslation("message.voicechat.no_group_permission"), true);
+                player.sendStatusMessage(FallbackTranslations.translatable(player, "message.voicechat.no_group_permission"), true);
                 return;
             }
             if (!Voicechat.GROUP_REGEX.matcher(packet.getName()).matches()) {

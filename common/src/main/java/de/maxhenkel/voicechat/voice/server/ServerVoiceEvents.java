@@ -65,12 +65,26 @@ public class ServerVoiceEvents {
     }
 
     public boolean isCompatible(EntityPlayerMP player) {
-        return isCompatible(player.getUniqueID());
+        return isCompatible(player, false);
+    }
+
+    public boolean isCompatible(EntityPlayerMP player, boolean ignoreLegacy) {
+        return isCompatible(player.getUniqueID(), ignoreLegacy);
     }
 
     public boolean isCompatible(UUID playerUuid) {
+        return isCompatible(playerUuid, false);
+    }
+
+    public boolean isCompatible(UUID playerUuid, boolean ignoreLegacy) {
         int compatibilityVersion = getCompatibilityVersion(playerUuid);
-        return compatibilityVersion == Voicechat.COMPATIBILITY_VERSION || LegacyCompatibility.isSupported(compatibilityVersion);
+        if (compatibilityVersion == Voicechat.COMPATIBILITY_VERSION) {
+            return true;
+        }
+        if (ignoreLegacy) {
+            return false;
+        }
+        return LegacyCompatibility.isSupported(compatibilityVersion);
     }
 
     /**

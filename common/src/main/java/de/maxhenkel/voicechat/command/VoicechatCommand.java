@@ -3,6 +3,7 @@ package de.maxhenkel.voicechat.command;
 import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager;
 import de.maxhenkel.voicechat.permission.PermissionManager;
+import de.maxhenkel.voicechat.util.FallbackTranslations;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
 import de.maxhenkel.voicechat.voice.server.ClientConnection;
 import de.maxhenkel.voicechat.voice.server.Group;
@@ -101,45 +102,46 @@ public class VoicechatCommand extends CommandBase {
         }
 
         if (!Voicechat.SERVER.isCompatible(player)) {
-            commandSender.sendMessage(new TextComponentTranslation("message.voicechat.player_no_voicechat", player.getDisplayName(), new TextComponentString(CommonCompatibilityManager.INSTANCE.getModName())));
+            commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.player_no_voicechat", player.getDisplayName(), new TextComponentString(CommonCompatibilityManager.INSTANCE.getModName())));
             return true;
         }
 
         ClientConnection clientConnection = Voicechat.SERVER.getServer().getConnections().get(player.getUniqueID());
 
         if (clientConnection == null) {
-            commandSender.sendMessage(new TextComponentTranslation("message.voicechat.client_not_connected"));
+            commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.client_not_connected"));
             return true;
         }
 
-        try {
-            commandSender.sendMessage(new TextComponentTranslation("message.voicechat.sending_ping"));
-            Voicechat.SERVER.getServer().getPingManager().sendPing(clientConnection, 500, 10, new PingManager.PingListener() {
+        boolean started = Voicechat.SERVER.getServer().getPingManager().startTest(clientConnection, new PingManager.PingListener() {
 
-                @Override
-                public void onPong(int attempts, long pingMilliseconds) {
-                    if (attempts <= 1) {
-                        commandSender.sendMessage(new TextComponentTranslation("message.voicechat.ping_received", new TextComponentString(String.valueOf(pingMilliseconds))));
-                    } else {
-                        commandSender.sendMessage(new TextComponentTranslation("message.voicechat.ping_received_attempt", new TextComponentString(String.valueOf(pingMilliseconds)), new TextComponentString(String.valueOf(attempts))));
-                    }
+            @Override
+            public void onFinish(int received, int sent, long averagePingMilliseconds) {
+                if (received <= 0) {
+                    commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_timed_out", new TextComponentString(String.valueOf(sent))));
+                    return;
                 }
+                int packetLoss = (sent - received) * 100 / sent;
+                commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_result", new TextComponentString(String.valueOf(averagePingMilliseconds)), new TextComponentString(String.valueOf(packetLoss)), new TextComponentString(String.valueOf(received)), new TextComponentString(String.valueOf(sent))));
+            }
 
-                @Override
-                public void onFailedAttempt(int attempts) {
-                    commandSender.sendMessage(new TextComponentTranslation("message.voicechat.ping_retry"));
-                }
+            @Override
+            public void onDisconnect() {
+                commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.client_not_connected"));
+            }
 
-                @Override
-                public void onTimeout(int attempts) {
-                    commandSender.sendMessage(new TextComponentTranslation("message.voicechat.ping_timed_out", new TextComponentString(String.valueOf(attempts))));
-                }
-            });
-            commandSender.sendMessage(new TextComponentTranslation("message.voicechat.ping_sent_waiting"));
-        } catch (Exception e) {
-            commandSender.sendMessage(new TextComponentTranslation("message.voicechat.failed_to_send_ping", new TextComponentString(String.valueOf(e.getMessage()))));
-            Voicechat.LOGGER.warn("Failed to send ping", e);
+            @Override
+            public void onError(Throwable t) {
+                Voicechat.LOGGER.warn("Failed to send ping", t);
+                String error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+                commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_failed", new TextComponentString(error)));
+            }
+        });
+        if (!started) {
+            commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_already_running"));
+            return true;
         }
+        commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_starting", new TextComponentString(String.valueOf(PingManager.MAX_TEST_SECONDS))));
         return true;
     }
 
@@ -158,7 +160,7 @@ public class VoicechatCommand extends CommandBase {
         PlayerState state = Voicechat.SERVER.getServer().getPlayerStateManager().getState(commandSender.getUniqueID());
 
         if (state == null || !state.hasGroup()) {
-            commandSender.sendMessage(new TextComponentTranslation("message.voicechat.not_in_group"));
+            commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.not_in_group"));
             return true;
         }
 
@@ -168,23 +170,23 @@ public class VoicechatCommand extends CommandBase {
         }
 
         if (!Voicechat.SERVER.isCompatible(player)) {
-            commandSender.sendMessage(new TextComponentTranslation("message.voicechat.player_no_voicechat", player.getDisplayName(), new TextComponentString(CommonCompatibilityManager.INSTANCE.getModName())));
+            commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.player_no_voicechat", player.getDisplayName(), new TextComponentString(CommonCompatibilityManager.INSTANCE.getModName())));
             return true;
         }
 
         String passwordSuffix = group.getPassword() == null ? "" : String.format(" \"%s\"", group.getPassword().replace("\\", "\\\\").replace("\"", "\\\""));
-        player.sendMessage(new TextComponentTranslation("message.voicechat.invite",
+        player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.invite",
                 new TextComponentString(commandSender.getName()),
                 new TextComponentString(group.getName()).setStyle(new Style().setColor(TextFormatting.GRAY)),
                 new TextComponentString("[").appendSibling(
-                        new TextComponentTranslation("message.voicechat.accept_invite")
+                        FallbackTranslations.translatable(player, "message.voicechat.accept_invite")
                                 .setStyle(new Style()
                                         .setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/voicechat join " + group.getId().toString() + passwordSuffix))
-                                        .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentTranslation("message.voicechat.accept_invite.hover")))
+                                        .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, FallbackTranslations.translatable(player, "message.voicechat.accept_invite.hover")))
                                         .setColor(TextFormatting.GREEN)
                                 ).appendText("]").setStyle(new Style().setColor(TextFormatting.GREEN))
                 )));
-        commandSender.sendMessage(new TextComponentTranslation("message.voicechat.invite_successful", new TextComponentString(player.getName())));
+        commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.invite_successful", new TextComponentString(player.getName())));
 
         return true;
     }
@@ -252,12 +254,12 @@ public class VoicechatCommand extends CommandBase {
         List<Group> groups = server.getGroupManager().getGroups().values().stream().filter(group -> group.getName().equals(groupName)).collect(Collectors.toList());
 
         if (groups.isEmpty()) {
-            player.sendMessage(new TextComponentTranslation("message.voicechat.group_does_not_exist"));
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.group_does_not_exist"));
             return null;
         }
 
         if (groups.size() > 1) {
-            player.sendMessage(new TextComponentTranslation("message.voicechat.group_name_not_unique"));
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.group_name_not_unique"));
             return null;
         }
 
@@ -266,43 +268,43 @@ public class VoicechatCommand extends CommandBase {
 
     private static void joinGroup(EntityPlayerMP player, UUID groupID, @Nullable String password) {
         if (!Voicechat.SERVER_CONFIG.groupsEnabled.get()) {
-            player.sendMessage(new TextComponentTranslation("message.voicechat.groups_disabled"));
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.groups_disabled"));
             return;
         }
 
         Server server = Voicechat.SERVER.getServer();
 
         if (!PermissionManager.INSTANCE.GROUPS_PERMISSION.hasPermission(player)) {
-            player.sendMessage(new TextComponentTranslation("message.voicechat.no_group_permission"));
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.no_group_permission"));
             return;
         }
 
         Group group = server.getGroupManager().getGroup(groupID);
 
         if (group == null) {
-            player.sendMessage(new TextComponentTranslation("message.voicechat.group_does_not_exist"));
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.group_does_not_exist"));
             return;
         }
 
         server.getGroupManager().joinGroup(group, player, password);
-        player.sendMessage(new TextComponentTranslation("message.voicechat.join_successful", new TextComponentString(group.getName()).setStyle(new Style().setColor(TextFormatting.GREEN))));
+        player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.join_successful", new TextComponentString(group.getName()).setStyle(new Style().setColor(TextFormatting.GREEN))));
     }
 
     private boolean leaveCommand(EntityPlayerMP player) {
         if (!Voicechat.SERVER_CONFIG.groupsEnabled.get()) {
-            player.sendMessage(new TextComponentTranslation("message.voicechat.groups_disabled"));
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.groups_disabled"));
             return true;
         }
 
         Server server = Voicechat.SERVER.getServer();
         PlayerState state = server.getPlayerStateManager().getState(player.getUniqueID());
         if (state == null || !state.hasGroup()) {
-            player.sendMessage(new TextComponentTranslation("message.voicechat.not_in_group"));
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.not_in_group"));
             return true;
         }
 
         server.getGroupManager().leaveGroup(player);
-        player.sendMessage(new TextComponentTranslation("message.voicechat.leave_successful"));
+        player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.leave_successful"));
         return true;
     }
 
