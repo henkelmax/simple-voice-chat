@@ -11,17 +11,13 @@ public class NativeUtils {
         AtomicReference<Throwable> exception = new AtomicReference<>();
         AtomicReference<T> obj = new AtomicReference<>();
         Thread t = new Thread(() -> {
-            if (onError != null) {
-                Thread.setDefaultUncaughtExceptionHandler((t1, e) -> {
-                    exception.set(e);
-                });
-            }
             try {
                 obj.set(supplier.get());
             } catch (Throwable e) {
                 exception.set(e);
             }
         }, "NativeInitializationThread");
+        t.setUncaughtExceptionHandler((t1, e) -> exception.set(e));
         t.start();
 
         try {
