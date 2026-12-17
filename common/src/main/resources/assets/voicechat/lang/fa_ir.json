@@ -99,6 +99,7 @@
   "message.voicechat.macos_no_mic_permission": "مجوز دسترسی به ﻣﻴکروفون شما وجود ندارد. لطفاً به تنظﻴمات سیستم > حریم خصوصی و امنیت بروید و گزینه‌های دسترسی را بررسی کنید",
   "message.voicechat.macos_unsupported_launcher": "لانچر شما از مجوزهای ﻣﻴکروفون macOS پشتیبانی نمی‌کند",
   "message.voicechat.player_no_voicechat": "%s نصب نشده است %s ندارد",
+  "message.voicechat.player_not_found": "بازيکنی پیدا نشد",
   "message.voicechat.mute.enabled": "برای لغو بی‌ صدا کردن ﻣﻴکروفون فشار دﻫﻴد.",
   "message.voicechat.mute.disabled": "برای بی‌صدا کردن ﻣﻴکروفون فشار دﻫﻴد.",
   "message.voicechat.disable.enabled": "برای فعال کردن همه صداهای ﭼت صوتی فشار دﻫﻴد.",
