@@ -55,7 +55,7 @@
   "message.voicechat.client_not_connected": "Client nicht verbunden",
   "message.voicechat.test_failed": "Test fehlgeschlagen: %s",
   "message.voicechat.test_starting": "Test wird gestartet - Dies kann bis zu %s Sekunden dauern",
-  "message.voicechat.test_timed_out": "Test nach %s versuchen fehlgeschlagen",
+  "message.voicechat.test_timed_out": "Test nach %s Versuchen fehlgeschlagen",
   "message.voicechat.test_result": "Testresultate:\n  Round trip: %s ms\n  Paketverlust: %s%% (%s/%s empfangen)",
   "message.voicechat.test_already_running": "Test läuft bereits für diesen Spieler",
   "message.voicechat.icons_hidden": "Sprachchat Icons ausgeblendet",
