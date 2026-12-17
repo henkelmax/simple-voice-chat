@@ -224,7 +224,7 @@ public class Server extends Thread {
         public void run() {
             while (running) {
                 try {
-                    pingManager.checkTimeouts();
+                    pingManager.tick();
                     long time = Utils.getMilliseconds();
                     if (time - lastKeepAlive > Voicechat.SERVER_CONFIG.keepAlive.get()) {
                         sendKeepAlives();
@@ -319,7 +319,7 @@ public class Server extends Thread {
                         onMicPacket(conn.getPlayerUUID(), (MicPacket) message.getPacket());
                     } else if (message.getPacket() instanceof PingPacket) {
                         PingPacket packet = (PingPacket) message.getPacket();
-                        pingManager.onPongPacket(packet);
+                        pingManager.onPongPacket(conn.getPlayerUUID(), packet);
                     } else if (message.getPacket() instanceof KeepAlivePacket) {
                         conn.setLastKeepAliveResponse(Utils.getMilliseconds());
                     }

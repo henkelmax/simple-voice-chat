@@ -132,34 +132,35 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        try {
-            NetManager.sendMessage(commandSender, "message.voicechat.sending_ping");
-            Voicechat.SERVER.getServer().getPingManager().sendPing(clientConnection, 500, 10, new PingManager.PingListener() {
+        boolean started = Voicechat.SERVER.getServer().getPingManager().startTest(clientConnection, new PingManager.PingListener() {
 
-                @Override
-                public void onPong(int attempts, long pingMilliseconds) {
-                    if (attempts <= 1) {
-                        NetManager.sendMessage(commandSender, "message.voicechat.ping_received", String.valueOf(pingMilliseconds));
-                    } else {
-                        NetManager.sendMessage(commandSender, "message.voicechat.ping_received_attempt", String.valueOf(pingMilliseconds), String.valueOf(attempts));
-                    }
+            @Override
+            public void onFinish(int received, int sent, long averagePingMilliseconds) {
+                if (received <= 0) {
+                    NetManager.sendMessage(commandSender, "message.voicechat.test_timed_out", String.valueOf(sent));
+                    return;
                 }
+                int packetLoss = (sent - received) * 100 / sent;
+                NetManager.sendMessage(commandSender, "message.voicechat.test_result", String.valueOf(averagePingMilliseconds), String.valueOf(packetLoss), String.valueOf(received), String.valueOf(sent));
+            }
 
-                @Override
-                public void onFailedAttempt(int attempts) {
-                    NetManager.sendMessage(commandSender, "message.voicechat.ping_retry");
-                }
+            @Override
+            public void onDisconnect() {
+                NetManager.sendMessage(commandSender, "message.voicechat.client_not_connected");
+            }
 
-                @Override
-                public void onTimeout(int attempts) {
-                    NetManager.sendMessage(commandSender, "message.voicechat.ping_timed_out", String.valueOf(attempts));
-                }
-            });
-            NetManager.sendMessage(commandSender, "message.voicechat.ping_sent_waiting");
-        } catch (Exception e) {
-            NetManager.sendMessage(commandSender, "message.voicechat.failed_to_send_ping", e.getMessage());
-            Voicechat.LOGGER.warn("Failed to send ping", e);
+            @Override
+            public void onError(Throwable t) {
+                Voicechat.LOGGER.warn("Failed to send ping", t);
+                String error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+                NetManager.sendMessage(commandSender, "message.voicechat.test_failed", error);
+            }
+        });
+        if (!started) {
+            NetManager.sendMessage(commandSender, "message.voicechat.test_already_running");
+            return true;
         }
+        NetManager.sendMessage(commandSender, "message.voicechat.test_starting", String.valueOf(PingManager.MAX_TEST_SECONDS));
         return true;
     }
 
