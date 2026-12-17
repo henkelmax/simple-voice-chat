@@ -63,36 +63,35 @@ public class VoicechatCommands {
                 commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.client_not_connected"), false);
                 return 1;
             }
-            try {
-                commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.sending_ping"), false);
+            boolean started = server.getPingManager().startTest(clientConnection, new PingManager.PingListener() {
 
-                server.getPingManager().sendPing(clientConnection, 500, 10, new PingManager.PingListener() {
-
-                    @Override
-                    public void onPong(int attempts, long pingMilliseconds) {
-                        if (attempts <= 1) {
-                            commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.ping_received", pingMilliseconds), false);
-                        } else {
-                            commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.ping_received_attempt", pingMilliseconds, attempts), false);
-                        }
+                @Override
+                public void onFinish(int received, int sent, long averagePingMilliseconds) {
+                    if (received <= 0) {
+                        commandSource.getSource().sendSuccess(() -> Component.translatableWithFallback("message.voicechat.test_timed_out", "Timed out after %s attempts", sent), false);
+                        return;
                     }
+                    int packetLoss = (sent - received) * 100 / sent;
+                    commandSource.getSource().sendSuccess(() -> Component.translatableWithFallback("message.voicechat.test_result", "Test results:\n  Round trip: %s ms\n  Packet loss: %s%% (%s/%s received)", averagePingMilliseconds, packetLoss, received, sent), false);
+                }
 
-                    @Override
-                    public void onFailedAttempt(int attempts) {
-                        commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.ping_retry"), false);
-                    }
+                @Override
+                public void onDisconnect() {
+                    commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.client_not_connected"), false);
+                }
 
-                    @Override
-                    public void onTimeout(int attempts) {
-                        commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.ping_timed_out", attempts), false);
-                    }
-                });
-                commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.ping_sent_waiting"), false);
-            } catch (Exception e) {
-                commandSource.getSource().sendSuccess(() -> Component.translatable("message.voicechat.failed_to_send_ping", e.getMessage()), false);
-                Voicechat.LOGGER.warn("Failed to send ping", e);
+                @Override
+                public void onError(Throwable t) {
+                    Voicechat.LOGGER.warn("Failed to send ping", t);
+                    String error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+                    commandSource.getSource().sendSuccess(() -> Component.translatableWithFallback("message.voicechat.test_failed", "Failed to test: %s", error), false);
+                }
+            });
+            if (!started) {
+                commandSource.getSource().sendSuccess(() -> Component.translatableWithFallback("message.voicechat.test_already_running", "Test already running for player"), false);
                 return 1;
             }
+            commandSource.getSource().sendSuccess(() -> Component.translatableWithFallback("message.voicechat.test_starting", "Starting test - This can take up to %s seconds", PingManager.MAX_TEST_SECONDS), false);
             return 1;
         })));
 
