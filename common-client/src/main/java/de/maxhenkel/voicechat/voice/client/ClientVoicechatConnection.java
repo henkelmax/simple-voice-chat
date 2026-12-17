@@ -211,7 +211,7 @@ public class ClientVoicechatConnection extends Thread {
             this.running = true;
             setDaemon(true);
             setName("VoiceChatAuthenticationThread");
-            setDefaultUncaughtExceptionHandler(new VoicechatUncaughtExceptionHandler());
+            setUncaughtExceptionHandler(new VoicechatUncaughtExceptionHandler());
         }
 
         @Override
