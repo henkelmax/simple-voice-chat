@@ -35,7 +35,7 @@ tasks.register('03-publishBukkit') {
 tasks.register('04-publishPaper') {
     group = 'voicechat'
     doLast {
-        runGradleTasks(['common:clean'], ['paper:modrinth', 'paper:publishAllPublicationsToHangar'])
+        runGradleTasks(['common:clean', 'paper:clean'], ['paper:modrinth', 'paper:publishAllPublicationsToHangar'])
     }
 }
 
