@@ -42,9 +42,14 @@ tasks {
 }
 
 processResources {
+    def templateProperties = [
+            'mod_version': mod_version,
+            'minecraft_version': minecraft_version
+    ]
+    // Trigger gradle regenerating the files in case something changes
+    inputs.properties(templateProperties)
     filesMatching('paper-plugin.yml') {
-        expand 'mod_version': mod_version,
-                'minecraft_version': minecraft_version
+        expand templateProperties
     }
 }
 
