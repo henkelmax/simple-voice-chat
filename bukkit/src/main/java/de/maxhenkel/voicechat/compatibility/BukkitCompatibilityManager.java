@@ -14,7 +14,7 @@ public class BukkitCompatibilityManager {
 
     static {
         COMPATIBILITIES.put(Compatibility26_4.VERSION_PAPER_26_4, Compatibility26_4.INSTANCE);
-        COMPATIBILITIES.put(Compatibility26_4.VERSION_26_3, Compatibility26_4.INSTANCE);
+        COMPATIBILITIES.put(Compatibility26_4.VERSION_26_4, Compatibility26_4.INSTANCE);
         COMPATIBILITIES.put(Compatibility1_21_5.VERSION_PAPER_26_3, Compatibility1_21_5.INSTANCE);
         COMPATIBILITIES.put(Compatibility1_21_5.VERSION_26_3, Compatibility1_21_5.INSTANCE);
         COMPATIBILITIES.put(Compatibility1_21_5.VERSION_PAPER_26_2, Compatibility1_21_5.INSTANCE);

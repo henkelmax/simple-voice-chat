@@ -11,7 +11,7 @@ import static de.maxhenkel.voicechat.compatibility.ReflectionUtils.call;
 
 public class Compatibility26_4 extends JsonMessageBaseCompatibility {
 
-    public static final BukkitVersion VERSION_26_3 = BukkitVersion.parseBukkitVersion("26.4-R0.1");
+    public static final BukkitVersion VERSION_26_4 = BukkitVersion.parseBukkitVersion("26.4-R0.1");
     public static final PaperVersion VERSION_PAPER_26_4 = PaperVersion.parsePaperVersion("26.4.build.0");
 
     public static final Compatibility26_4 INSTANCE = new Compatibility26_4();
