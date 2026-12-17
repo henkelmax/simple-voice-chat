@@ -172,7 +172,6 @@ cloth_config.voicechat.settings=ตั้งค่าแชทเสียง
 cloth_config.voicechat.category.general=ทั่วไป
 cloth_config.voicechat.category.audio=เสียง
 cloth_config.voicechat.category.hud_icons=ไอคอน HUD
-cloth_config.voicechat.category.group_chat_icons=ไอคอนแชทกลุ่ม
 cloth_config.voicechat.category.ingame_menu=เมนูในเกม
 cloth_config.voicechat.config.recording_destination=ตำแหน่งบันทึก
 cloth_config.voicechat.config.recording_destination.description=ตำแหน่งที่ต้องการบันทึกไฟล์\nเว้นว่างเพื่อใช้ตำแหน่งเริ่มต้น
