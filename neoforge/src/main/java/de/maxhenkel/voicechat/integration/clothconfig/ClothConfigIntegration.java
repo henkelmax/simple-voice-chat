@@ -2,12 +2,15 @@ package de.maxhenkel.voicechat.integration.clothconfig;
 
 import de.maxhenkel.configbuilder.entry.*;
 import de.maxhenkel.voicechat.VoicechatClient;
+import de.maxhenkel.voicechat.gui.VoiceChatSettingsScreen;
 import de.maxhenkel.voicechat.integration.freecam.FreecamMode;
 import de.maxhenkel.voicechat.voice.client.GroupPlayerIconOrientation;
 import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import me.shedaniel.clothconfig2.gui.ClothConfigScreen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -43,15 +46,16 @@ public class ClothConfigIntegration {
         ConfigCategory audio = builder.getOrCreateCategory(Component.translatable("cloth_config.voicechat.category.audio"));
         audio.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.audioPacketThreshold));
         audio.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.voiceDeactivationDelay));
+        audio.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.pttDeactivationDelay));
         audio.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.outputBufferSize));
 
         ConfigCategory hudIcons = builder.getOrCreateCategory(Component.translatable("cloth_config.voicechat.category.hud_icons"));
+        hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.showNametagIcons));
+        hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.showHudIcons));
         hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.hudIconScale));
         hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.hudIconPosX));
         hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.hudIconPosY));
-
-        ConfigCategory groupIcons = builder.getOrCreateCategory(Component.translatable("cloth_config.voicechat.category.group_chat_icons"));
-        groupIcons.addEntry(entryBuilder
+        hudIcons.addEntry(entryBuilder
                 .startEnumSelector(Component.translatable("cloth_config.voicechat.config.group_player_icon_orientation"), GroupPlayerIconOrientation.class, VoicechatClient.CLIENT_CONFIG.groupPlayerIconOrientation.get())
                 .setEnumNameProvider(e -> Component.translatable(String.format("cloth_config.voicechat.config.group_player_icon_orientation.%s", e.name().toLowerCase())))
                 .setTooltip(Component.translatable("cloth_config.voicechat.config.group_player_icon_orientation.description"))
@@ -59,10 +63,10 @@ public class ClothConfigIntegration {
                 .setSaveConsumer(e -> VoicechatClient.CLIENT_CONFIG.groupPlayerIconOrientation.set(e).save())
                 .build()
         );
-        groupIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.groupHudIconScale));
-        groupIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.groupPlayerIconPosX));
-        groupIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.groupPlayerIconPosY));
-        groupIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.showOwnGroupIcon));
+        hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.groupHudIconScale));
+        hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.groupPlayerIconPosX));
+        hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.groupPlayerIconPosY));
+        hudIcons.addEntry(fromConfigEntry(entryBuilder, VoicechatClient.CLIENT_CONFIG.showOwnGroupIcon));
 
         builder.getOrCreateCategory(OTHER_SETTINGS);
         return builder.build();
@@ -110,6 +114,17 @@ public class ClothConfigIntegration {
         }
 
         throw new IllegalArgumentException("Unknown config entry type %s".formatted(entry.getClass().getName()));
+    }
+
+    private static final Minecraft MC = Minecraft.getInstance();
+
+    public static void onTick() {
+        if (MC.gui.screen() instanceof ClothConfigScreen screen) {
+            if (screen.getSelectedCategory().equals(ClothConfigIntegration.OTHER_SETTINGS)) {
+                screen.selectedCategoryIndex = 0;
+                MC.gui.setScreen(new VoiceChatSettingsScreen(screen));
+            }
+        }
     }
 
 }
