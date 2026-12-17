@@ -44,8 +44,13 @@ dependencies {
 }
 
 processResources {
+    def templateProperties = [
+            'version': version
+    ]
+    // Trigger gradle regenerating the files in case something changes
+    inputs.properties(templateProperties)
     filesMatching('plugin.yml') {
-        expand 'version': version
+        expand templateProperties
     }
 }
 

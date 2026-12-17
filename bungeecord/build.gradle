@@ -9,8 +9,13 @@ apply plugin: 'io.papermc.hangar-publish-plugin'
 apply from: "https://raw.githubusercontent.com/henkelmax/mod-gradle-scripts/${mod_gradle_script_version}/mod.gradle"
 
 processResources {
+    def templateProperties = [
+            'mod_version': mod_version
+    ]
+    // Trigger gradle regenerating the files in case something changes
+    inputs.properties(templateProperties)
     filesMatching('bungee.yml') {
-        expand 'mod_version': mod_version
+        expand templateProperties
     }
 }
 
