@@ -14,7 +14,7 @@ apply from: "https://raw.githubusercontent.com/henkelmax/mod-gradle-scripts/${mo
 tasks.register('01-publishPaper') {
     group = 'voicechat'
     doLast {
-        runGradleTasks(['common:clean'], ['paper:modrinth', 'paper:publishAllPublicationsToHangar'])
+        runGradleTasks(['common:clean', 'paper:clean'], ['paper:modrinth', 'paper:publishAllPublicationsToHangar'])
     }
 }
 
