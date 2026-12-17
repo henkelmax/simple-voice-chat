@@ -100,6 +100,7 @@
   "message.voicechat.macos_no_mic_permission": "没有麦克风权限，请检查 安全性与隐私 设置",
   "message.voicechat.macos_unsupported_launcher": "你的启动器不支持 macOS 麦克风权限",
   "message.voicechat.player_no_voicechat": "%s 未安装 %s",
+  "message.voicechat.player_not_found": "未找到玩家",
   "message.voicechat.mute.enabled": "点击使麦克风取消静音",
   "message.voicechat.mute.disabled": "点击使麦克风静音",
   "message.voicechat.disable.enabled": "点击以启用所有语音聊天声音",
