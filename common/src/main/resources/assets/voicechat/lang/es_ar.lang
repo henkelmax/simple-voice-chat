@@ -83,6 +83,7 @@ message.voicechat.wrong_password=Contraseña incorrecta
 message.voicechat.server_port=Server de Voice chat hosteado en el puerto %s
 message.voicechat.macos_no_mic_permission=No hay permisos para el micrófono. Por favor revisá los ajustes de Seguridad y Privacidad
 message.voicechat.player_no_voicechat=%s no tiene instalado %s
+message.voicechat.player_not_found=No se encontraron jugadores
 message.voicechat.mute.enabled=Apretá para desactivar silencio
 message.voicechat.mute.disabled=Apretá para silenciar
 message.voicechat.disable.enabled=Apretá para activar todos los sonidos de chat de voz

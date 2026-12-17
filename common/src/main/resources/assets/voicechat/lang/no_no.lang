@@ -95,6 +95,7 @@ message.voicechat.server_port=Stemmepratserver er vert på port %s
 message.voicechat.macos_no_mic_permission=Ingen mikrofontillatelse. Sjekk innstillingene for sikkerhet og personvern
 message.voicechat.macos_unsupported_launcher=Startprogrammet ditt støtter ikke macOS-mikrofontillatelser
 message.voicechat.player_no_voicechat=%s har ikke %s installert
+message.voicechat.player_not_found=Ingen spillere funnet
 message.voicechat.mute.enabled=Trykk for å slå på mikrofonen
 message.voicechat.mute.disabled=Trykk for å dempe mikrofonen
 message.voicechat.disable.enabled=Trykk for å aktivere alle stemmepratlyder

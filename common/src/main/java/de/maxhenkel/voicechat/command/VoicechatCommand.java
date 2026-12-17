@@ -2,6 +2,7 @@ package de.maxhenkel.voicechat.command;
 
 import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager;
+import de.maxhenkel.voicechat.permission.Permission;
 import de.maxhenkel.voicechat.permission.PermissionManager;
 import de.maxhenkel.voicechat.util.FallbackTranslations;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
@@ -48,39 +49,39 @@ public class VoicechatCommand extends CommandBase {
 
     @Override
     public void execute(MinecraftServer server, ICommandSender commandSender, String[] args) throws CommandException {
-        if (checkNoVoicechat(commandSender)) {
-            return;
-        }
-        if (!(commandSender instanceof EntityPlayerMP)) {
-            return;
-        }
-
-        EntityPlayerMP sender = (EntityPlayerMP) commandSender;
-
         if (args.length >= 1) {
             if (args[0].equalsIgnoreCase("help")) {
-                helpCommand(sender, args);
+                helpCommand(commandSender, args);
                 return;
             } else if (args[0].equalsIgnoreCase("test")) {
-                if (PermissionManager.INSTANCE.ADMIN_PERMISSION.hasPermission(sender)) {
-                    testCommand(sender, args);
+                if (checkPermission(commandSender, PermissionManager.INSTANCE.ADMIN_PERMISSION)) {
+                    testCommand(commandSender, args);
                     return;
                 }
             } else if (args[0].equalsIgnoreCase("invite")) {
-                inviteCommand(sender, args);
+                if (checkNoVoicechat(commandSender)) {
+                    return;
+                }
+                inviteCommand((EntityPlayerMP) commandSender, args);
                 return;
             } else if (args[0].equalsIgnoreCase("join")) {
-                joinCommand(sender, args);
+                if (checkNoVoicechat(commandSender)) {
+                    return;
+                }
+                joinCommand((EntityPlayerMP) commandSender, args);
                 return;
             } else if (args[0].equalsIgnoreCase("leave")) {
-                leaveCommand(sender);
+                if (checkNoVoicechat(commandSender)) {
+                    return;
+                }
+                leaveCommand((EntityPlayerMP) commandSender);
                 return;
             }
         }
-        helpCommand(sender, args);
+        helpCommand(commandSender, args);
     }
 
-    private boolean helpCommand(EntityPlayerMP commandSender, String[] args) {
+    private boolean helpCommand(ICommandSender commandSender, String[] args) {
         commandSender.sendMessage(new TextComponentString("/voicechat [help]"));
         commandSender.sendMessage(new TextComponentString("/voicechat [test] <target>"));
         commandSender.sendMessage(new TextComponentString("/voicechat [invite] <target>"));
@@ -89,7 +90,7 @@ public class VoicechatCommand extends CommandBase {
         return true;
     }
 
-    private boolean testCommand(EntityPlayerMP commandSender, String[] args) {
+    private boolean testCommand(ICommandSender commandSender, String[] args) {
         if (args.length < 2) {
             return false;
         }
@@ -117,24 +118,26 @@ public class VoicechatCommand extends CommandBase {
 
             @Override
             public void onFinish(int received, int sent, long averagePingMilliseconds) {
-                if (received <= 0) {
-                    commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_timed_out", new TextComponentString(String.valueOf(sent))));
-                    return;
-                }
-                int packetLoss = (sent - received) * 100 / sent;
-                commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_result", new TextComponentString(String.valueOf(averagePingMilliseconds)), new TextComponentString(String.valueOf(packetLoss)), new TextComponentString(String.valueOf(received)), new TextComponentString(String.valueOf(sent))));
+                CommonCompatibilityManager.INSTANCE.execute(commandSender.getServer(), () -> {
+                    if (received <= 0) {
+                        commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_timed_out", new TextComponentString(String.valueOf(sent))));
+                        return;
+                    }
+                    int packetLoss = (sent - received) * 100 / sent;
+                    commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_result", new TextComponentString(String.valueOf(averagePingMilliseconds)), new TextComponentString(String.valueOf(packetLoss)), new TextComponentString(String.valueOf(received)), new TextComponentString(String.valueOf(sent))));
+                });
             }
 
             @Override
             public void onDisconnect() {
-                commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.client_not_connected"));
+                CommonCompatibilityManager.INSTANCE.execute(commandSender.getServer(), () -> commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.client_not_connected")));
             }
 
             @Override
             public void onError(Throwable t) {
                 Voicechat.LOGGER.warn("Failed to send ping", t);
                 String error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
-                commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_failed", new TextComponentString(error)));
+                CommonCompatibilityManager.INSTANCE.execute(commandSender.getServer(), () -> commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_failed", new TextComponentString(error))));
             }
         });
         if (!started) {
@@ -306,6 +309,13 @@ public class VoicechatCommand extends CommandBase {
         server.getGroupManager().leaveGroup(player);
         player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.leave_successful"));
         return true;
+    }
+
+    private static boolean checkPermission(ICommandSender commandSender, Permission permission) {
+        if (commandSender instanceof EntityPlayerMP) {
+            return permission.hasPermission((EntityPlayerMP) commandSender);
+        }
+        return commandSender.canUseCommand(commandSender.getServer().getOpPermissionLevel(), VOICECHAT_COMMAND);
     }
 
     private static boolean checkNoVoicechat(ICommandSender commandSender) {

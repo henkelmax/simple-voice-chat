@@ -27,3 +27,4 @@ message.voicechat.back=Terug
 message.voicechat.client_not_connected=Client niet verbonden
 message.voicechat.icons_hidden=Verborgen pictogrammen voor spraakchat
 message.voicechat.icons_visible=Zichtbare pictogrammen voor spraakchat
+message.voicechat.player_not_found=Geen speler gevonden

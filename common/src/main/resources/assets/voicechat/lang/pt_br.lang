@@ -98,6 +98,7 @@ message.voicechat.server_port=Servidor de Voice Chat hospedado na porta %s
 message.voicechat.macos_no_mic_permission=Sem permissão para acessar o microfone. Abra Configurações do Sistema > Privacidade e Segurança e verifique as opções de acesso lá
 message.voicechat.macos_unsupported_launcher=Seu iniciador não suporta permissões de microfone no macOS
 message.voicechat.player_no_voicechat=%s não tem %s instalado
+message.voicechat.player_not_found=Nenhum jogador foi encontrado
 message.voicechat.mute.enabled=Pressione para ativar o microfone.
 message.voicechat.mute.disabled=Pressione para silenciar o microfone.
 message.voicechat.disable.enabled=Pressione para ativar todos os sons do Voice Chat.

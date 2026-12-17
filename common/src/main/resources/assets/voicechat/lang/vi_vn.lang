@@ -98,6 +98,7 @@ message.voicechat.server_port=Máy chủ voice chat hoạt động ở port %s
 message.voicechat.macos_no_mic_permission=Không có quyền micro. Hãy kiểm tra lại
 message.voicechat.macos_unsupported_launcher=Launcher của bạn không hỗ trợ quyền micro trên macOS
 message.voicechat.player_no_voicechat=%s chưa cài đặt %s
+message.voicechat.player_not_found=Không tìm thấy người chơi nào
 message.voicechat.mute.enabled=Nhấn để mở micro
 message.voicechat.mute.disabled=Nhấn để tắt micro
 message.voicechat.disable.enabled=Nhấn để kích hoạt tất cả âm thanh voice chat

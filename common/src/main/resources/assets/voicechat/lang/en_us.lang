@@ -112,6 +112,7 @@ message.voicechat.server_port=Voice chat server hosted on port %s
 message.voicechat.macos_no_mic_permission=No permission to access your microphone. Please open System Settings > Privacy & Security and check the access options there
 message.voicechat.macos_unsupported_launcher=Your launcher does not support macOS microphone permissions
 message.voicechat.player_no_voicechat=%s does not have %s installed
+message.voicechat.player_not_found=No player was found
 message.voicechat.mute.enabled=Press to unmute your microphone.
 message.voicechat.mute.disabled=Press to mute your microphone.
 message.voicechat.mute.forced=Your microphone is force muted by the server.

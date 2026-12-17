@@ -80,6 +80,7 @@ message.voicechat.wrong_password=Špatné heslo
 message.voicechat.server_port=Hlasový server je hostován na portu %s
 message.voicechat.macos_no_mic_permission=Mikrofon není povolen. Prosím zkontroluj Zabezpečení & Soukromí
 message.voicechat.player_no_voicechat=%s nemá %s nainstalován
+message.voicechat.player_not_found=Žádný hráč nebyl nalezen
 message.voicechat.mute.enabled=Vypnout ztišení mikrofonu
 message.voicechat.mute.disabled=Zapnout ztišení mikrofonu
 message.voicechat.disable.enabled=Zapnout zvuky hlasové komunikace

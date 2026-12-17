@@ -109,6 +109,7 @@ message.voicechat.server_port=เซิร์ฟเวอร์แชทเส�
 message.voicechat.macos_no_mic_permission=ไม่มีสิทธิ์ใช้ไมโครโฟน ตรวจสอบการตั้งค่าความปลอดภัยและความเป็นส่วนตัว
 message.voicechat.macos_unsupported_launcher=Launcher ของคุณไม่รองรับสิทธิ์ไมโครโฟนของ macOS
 message.voicechat.player_no_voicechat=%s ไม่ได้ติดตั้ง %s
+message.voicechat.player_not_found=ไม่พบผู้เล่น
 message.voicechat.mute.enabled=คลิกที่นี่เพื่อเปิดไมโครโฟน
 message.voicechat.mute.disabled=คลิกที่นี่เพื่อปิดไมโครโฟน
 message.voicechat.disable.enabled=คลิกเพื่อเปิดเสียงแชทเสียงทั้งหมด

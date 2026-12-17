@@ -109,6 +109,7 @@ message.voicechat.server_port=La voĉbabila servilo estas gastigata ĉe la pordo
 message.voicechat.macos_no_mic_permission=Mankas permeso aliri vian mikrofonon. Bonvolu iri al Sistemaj agordoj > Privateco kaj sekureco, kaj kontrolu la alireblecon tie
 message.voicechat.macos_unsupported_launcher=Via lanĉilo ne subtenas mikrofonajn permesojn de macOS
 message.voicechat.player_no_voicechat=%s ne instalis %s
+message.voicechat.player_not_found=Neniu ludanto estas trovita
 message.voicechat.mute.enabled=Alklaku por malsilentiĝi.
 message.voicechat.mute.disabled=Alklaku por silentiĝi.
 message.voicechat.disable.enabled=Alklaku por ebligi ĉiujn voĉbabilajn sonojn.

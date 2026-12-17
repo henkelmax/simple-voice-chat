@@ -98,6 +98,7 @@ message.voicechat.server_port=語音聊天伺服器已建立於連接埠 %s
 message.voicechat.macos_no_mic_permission=沒有權限存取您的麥克風。請開啟系統設定 > 隱私權與安全性，然後在那裡檢查存取選項。
 message.voicechat.macos_unsupported_launcher=您的啟動器不支援 macOS 麥克風權限
 message.voicechat.player_no_voicechat=%s 未安裝 %s
+message.voicechat.player_not_found=未找到任何玩家
 message.voicechat.mute.enabled=按下以解除靜音您的麥克風。
 message.voicechat.mute.disabled=按下以靜音您的麥克風。
 message.voicechat.disable.enabled=按下以啟用語音聊天聲音。

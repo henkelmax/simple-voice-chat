@@ -98,6 +98,7 @@ message.voicechat.server_port=Sesli sohbet sunucusu %s portuna kurulu
 message.voicechat.macos_no_mic_permission=Mikrofon izni yok. Lütfen Güvenlik & Gizlilik ayarlarına göz atın
 message.voicechat.macos_unsupported_launcher=Başlatıcınız macOS mikrofon izinlerini desteklemiyor
 message.voicechat.player_no_voicechat=%s oyuncusunda %s indirilmiş değil
+message.voicechat.player_not_found=Hiçbir oyuncu bulunamadı
 message.voicechat.mute.enabled=Mikrofonunu açmak için tıkla
 message.voicechat.mute.disabled=Mikrofonunu susturmak için tıkla
 message.voicechat.disable.enabled=Tüm sesli sohbet seslerini açmak için tıkla

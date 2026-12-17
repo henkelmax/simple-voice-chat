@@ -98,6 +98,7 @@ message.voicechat.server_port=Сервер голосового чату, роз
 message.voicechat.macos_no_mic_permission=Немає дозволу на мікрофон. Перевірте налаштування безпеки та конфіденційності
 message.voicechat.macos_unsupported_launcher=Ваша лаунчер не підтримує дозволи на мікрофон macOS
 message.voicechat.player_no_voicechat=%s не встановив %s
+message.voicechat.player_not_found=Жодного гравця не знайдено
 message.voicechat.mute.enabled=Натисніть, щоб увімкнути мікрофон
 message.voicechat.mute.disabled=Натисніть, щоб вимкнути мікрофон
 message.voicechat.disable.enabled=Натисніть, щоб увімкнути всі звуки голосового чату

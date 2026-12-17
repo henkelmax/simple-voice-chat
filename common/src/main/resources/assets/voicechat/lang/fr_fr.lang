@@ -96,6 +96,7 @@ message.voicechat.server_port=Serveur de chat vocal hébergé sur le port %s
 message.voicechat.macos_no_mic_permission=Pas d'autorisation pour le microphone. Veuillez vérifier les paramètres de Sécurité et Confidentialité
 message.voicechat.macos_unsupported_launcher=Votre lanceur ne prend pas en charge les autorisations du microphone sur macOS
 message.voicechat.player_no_voicechat=%s n'a pas installé %s
+message.voicechat.player_not_found=Aucun joueur n'a été trouvé
 message.voicechat.mute.enabled=Appuyez pour désactiver le mode muet de votre microphone
 message.voicechat.mute.disabled=Appuyez pour activer le mode muet de votre microphone
 message.voicechat.disable.enabled=Appuyez pour activer tous les sons du chat vocal
