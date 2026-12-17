@@ -23,3 +23,4 @@
 - Added `backwards_compatibility` config option
 - Reworked test command
 - Added packet loss percentage to test command
+- Allow players without the mod to run the test command

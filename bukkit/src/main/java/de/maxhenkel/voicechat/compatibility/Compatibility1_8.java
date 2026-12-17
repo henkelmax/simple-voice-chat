@@ -38,7 +38,10 @@ public class Compatibility1_8 extends JsonMessageBaseCompatibility {
     public static String constructTranslationMessage(String key, String... args) {
         JSONObject msg = new JSONObject();
         msg.put("translate", key);
-        msg.put("fallback", FallbackTranslations.FALLBACK_TRANSLATIONS.get(key));
+        String fallback = FallbackTranslations.FALLBACK_TRANSLATIONS.get(key);
+        if (fallback != null) {
+            msg.put("fallback", fallback);
+        }
         msg.put("with", args);
         return msg.toString();
     }

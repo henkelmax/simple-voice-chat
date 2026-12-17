@@ -1,10 +1,12 @@
 package de.maxhenkel.voicechat.net;
 
 import de.maxhenkel.voicechat.Voicechat;
+import de.maxhenkel.voicechat.compatibility.FallbackCompatibility;
 import de.maxhenkel.voicechat.legacy.LegacyCompatibility;
 import de.maxhenkel.voicechat.util.FriendlyByteBuf;
 import io.netty.buffer.Unpooled;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -140,8 +142,16 @@ public class NetManager implements Listener {
         });
     }
 
-    public static void sendMessage(Player player, String key, String... args) {
-        Voicechat.compatibility.sendTranslationMessage(player, key, args);
+    public static void sendMessage(CommandSender receiver, String key, String... args) {
+        if (receiver instanceof Player && hasTranslations((Player) receiver)) {
+            Voicechat.compatibility.sendTranslationMessage((Player) receiver, key, args);
+        } else {
+            receiver.sendMessage(FallbackCompatibility.fallbackTranslation(key, args));
+        }
+    }
+
+    private static boolean hasTranslations(Player player) {
+        return Voicechat.SERVER.getCompatibilityVersion(player.getUniqueId()) == Voicechat.COMPATIBILITY_VERSION;
     }
 
     public static void sendStatusMessage(Player player, String key, String... args) {

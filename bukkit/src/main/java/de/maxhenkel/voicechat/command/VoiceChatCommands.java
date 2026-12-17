@@ -28,32 +28,34 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender commandSender, Command command, String label, String[] args) {
-        if (checkNoVoicechat(commandSender)) {
-            return true;
+        if (args.length < 1 || args[0].equalsIgnoreCase("help")) {
+            return helpCommand(commandSender, command, label, args);
         }
-        if (!(commandSender instanceof Player)) {
-            return true;
-        }
-        Player sender = (Player) commandSender;
-
-        if (args.length >= 1) {
-            if (args[0].equalsIgnoreCase("help")) {
-                return helpCommand(sender, command, label, args);
-            } else if (args[0].equalsIgnoreCase("test")) {
-                if (commandSender.hasPermission(PermissionManager.ADMIN_PERMISSION)) {
-                    return testCommand(sender, command, label, args);
-                } else {
-                    return true;
-                }
-            } else if (args[0].equalsIgnoreCase("invite")) {
-                return inviteCommand(sender, command, label, args);
-            } else if (args[0].equalsIgnoreCase("join")) {
-                return joinCommand(sender, command, label, args);
-            } else if (args[0].equalsIgnoreCase("leave")) {
-                return leaveCommand(sender, command, label, args);
+        if (args[0].equalsIgnoreCase("test")) {
+            if (!commandSender.hasPermission(PermissionManager.ADMIN_PERMISSION)) {
+                return true;
             }
+            return testCommand(commandSender, command, label, args);
         }
-        return helpCommand(sender, command, label, args);
+        if (args[0].equalsIgnoreCase("invite")) {
+            if (checkNoVoicechat(commandSender)) {
+                return true;
+            }
+            return inviteCommand((Player) commandSender, command, label, args);
+        }
+        if (args[0].equalsIgnoreCase("join")) {
+            if (checkNoVoicechat(commandSender)) {
+                return true;
+            }
+            return joinCommand((Player) commandSender, command, label, args);
+        }
+        if (args[0].equalsIgnoreCase("leave")) {
+            if (checkNoVoicechat(commandSender)) {
+                return true;
+            }
+            return leaveCommand((Player) commandSender, command, label, args);
+        }
+        return helpCommand(commandSender, command, label, args);
     }
 
     @Nullable
@@ -99,7 +101,7 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
         }).collect(Collectors.toList());
     }
 
-    private boolean helpCommand(Player commandSender, Command command, String label, String[] args) {
+    private boolean helpCommand(CommandSender commandSender, Command command, String label, String[] args) {
         commandSender.sendMessage("/voicechat [help]");
         commandSender.sendMessage("/voicechat [test] <target>");
         commandSender.sendMessage("/voicechat [invite] <target>");
@@ -108,7 +110,7 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    private boolean testCommand(Player commandSender, Command command, String label, String[] args) {
+    private boolean testCommand(CommandSender commandSender, Command command, String label, String[] args) {
         if (args.length < 2) {
             return false;
         }
@@ -116,7 +118,7 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
         Player player = parsePlayer(commandSender, args[1]);
 
         if (player == null) {
-            NetManager.sendMessage(commandSender, "argument.entity.notfound.player");
+            NetManager.sendMessage(commandSender, "message.voicechat.player_not_found");
             return true;
         }
 
@@ -136,24 +138,26 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
 
             @Override
             public void onFinish(int received, int sent, long averagePingMilliseconds) {
-                if (received <= 0) {
-                    NetManager.sendMessage(commandSender, "message.voicechat.test_timed_out", String.valueOf(sent));
-                    return;
-                }
-                int packetLoss = (sent - received) * 100 / sent;
-                NetManager.sendMessage(commandSender, "message.voicechat.test_result", String.valueOf(averagePingMilliseconds), String.valueOf(packetLoss), String.valueOf(received), String.valueOf(sent));
+                Voicechat.compatibility.runTask(() -> {
+                    if (received <= 0) {
+                        NetManager.sendMessage(commandSender, "message.voicechat.test_timed_out", String.valueOf(sent));
+                        return;
+                    }
+                    int packetLoss = (sent - received) * 100 / sent;
+                    NetManager.sendMessage(commandSender, "message.voicechat.test_result", String.valueOf(averagePingMilliseconds), String.valueOf(packetLoss), String.valueOf(received), String.valueOf(sent));
+                });
             }
 
             @Override
             public void onDisconnect() {
-                NetManager.sendMessage(commandSender, "message.voicechat.client_not_connected");
+                Voicechat.compatibility.runTask(() -> NetManager.sendMessage(commandSender, "message.voicechat.client_not_connected"));
             }
 
             @Override
             public void onError(Throwable t) {
                 Voicechat.LOGGER.warn("Failed to send ping", t);
                 String error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
-                NetManager.sendMessage(commandSender, "message.voicechat.test_failed", error);
+                Voicechat.compatibility.runTask(() -> NetManager.sendMessage(commandSender, "message.voicechat.test_failed", error));
             }
         });
         if (!started) {
@@ -172,7 +176,7 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
         Player player = parsePlayer(commandSender, args[1]);
 
         if (player == null || !Voicechat.compatibility.canSee(commandSender, player)) {
-            NetManager.sendMessage(commandSender, "argument.entity.notfound.player");
+            NetManager.sendMessage(commandSender, "message.voicechat.player_not_found");
             return true;
         }
 
