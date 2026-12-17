@@ -135,9 +135,7 @@ shadowJar {
 
 tasks.register('copyJarToServer') {
     doLast {
-        delete {
-            delete "${projectDir}/run/plugins/${base.archivesName}-${version}.jar"
-        }
+        delete fileTree(dir: "${projectDir}/run/plugins", include: "${base.archivesName.get()}-*.jar")
         copy {
             from "${layout.buildDirectory.asFile.get()}/libs/${base.archivesName.get()}-${version}.jar"
             into "${projectDir}/run/plugins"
