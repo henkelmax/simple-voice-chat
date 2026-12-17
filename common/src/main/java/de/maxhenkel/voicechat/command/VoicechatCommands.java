@@ -44,56 +44,54 @@ public class VoicechatCommands {
         literalBuilder.then(Commands.literal("help").executes(commandSource -> help(dispatcher, commandSource)));
 
         literalBuilder.then(Commands.literal("test").requires((commandSource) -> checkPermission(commandSource, PermissionManager.INSTANCE.ADMIN_PERMISSION)).then(Commands.argument("target", EntityArgument.player()).executes((commandSource) -> {
-            if (checkNoVoicechat(commandSource)) {
-                return 0;
-            }
-            @Nullable ServerPlayer source = commandSource.getSource().getPlayer();
             ServerPlayer player = EntityArgument.getPlayer(commandSource, "target");
             Server server = Voicechat.SERVER.getServer();
             if (server == null) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.voice_chat_unavailable"), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.voice_chat_unavailable"), false);
                 return 1;
             }
 
             if (!Voicechat.SERVER.isCompatible(player)) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.player_no_voicechat", player.getDisplayName(), CommonCompatibilityManager.INSTANCE.getModName()), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.player_no_voicechat", player.getDisplayName(), CommonCompatibilityManager.INSTANCE.getModName()), false);
                 return 1;
             }
 
             ClientConnection clientConnection = server.getConnections().get(player.getUUID());
             if (clientConnection == null) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.client_not_connected"), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.client_not_connected"), false);
                 return 1;
             }
             boolean started = server.getPingManager().startTest(clientConnection, new PingManager.PingListener() {
 
                 @Override
                 public void onFinish(int received, int sent, long averagePingMilliseconds) {
-                    if (received <= 0) {
-                        commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.test_timed_out", sent), false);
-                        return;
-                    }
-                    int packetLoss = (sent - received) * 100 / sent;
-                    commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.test_result", averagePingMilliseconds, packetLoss, received, sent), false);
+                    CommonCompatibilityManager.INSTANCE.execute(commandSource.getSource().getServer(), () -> {
+                        if (received <= 0) {
+                            commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_timed_out", sent), false);
+                            return;
+                        }
+                        int packetLoss = (sent - received) * 100 / sent;
+                        commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_result", averagePingMilliseconds, packetLoss, received, sent), false);
+                    });
                 }
 
                 @Override
                 public void onDisconnect() {
-                    commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.client_not_connected"), false);
+                    CommonCompatibilityManager.INSTANCE.execute(commandSource.getSource().getServer(), () -> commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.client_not_connected"), false));
                 }
 
                 @Override
                 public void onError(Throwable t) {
                     Voicechat.LOGGER.warn("Failed to send ping", t);
                     String error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
-                    commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.test_failed", error), false);
+                    CommonCompatibilityManager.INSTANCE.execute(commandSource.getSource().getServer(), () -> commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_failed", error), false));
                 }
             });
             if (!started) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.test_already_running"), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_already_running"), false);
                 return 1;
             }
-            commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.test_starting", PingManager.MAX_TEST_SECONDS), false);
+            commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_starting", PingManager.MAX_TEST_SECONDS), false);
             return 1;
         })));
 
@@ -105,14 +103,14 @@ public class VoicechatCommands {
 
             Server server = Voicechat.SERVER.getServer();
             if (server == null) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.voice_chat_unavailable"), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.voice_chat_unavailable"), false);
                 return 1;
             }
 
             PlayerState state = server.getPlayerStateManager().getState(source.getUUID());
 
             if (state == null || !state.hasGroup()) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.not_in_group"), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.not_in_group"), false);
                 return 1;
             }
 
@@ -124,14 +122,14 @@ public class VoicechatCommands {
             }
 
             if (!Voicechat.SERVER.isCompatible(player)) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.player_no_voicechat", player.getDisplayName(), CommonCompatibilityManager.INSTANCE.getModName()), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.player_no_voicechat", player.getDisplayName(), CommonCompatibilityManager.INSTANCE.getModName()), false);
                 return 1;
             }
 
             String passwordSuffix = group.getPassword() == null ? "" : String.format(" %s", StringArgumentType.escapeIfRequired(group.getPassword()));
             player.sendSystemMessage(FallbackTranslations.translatable(player, "message.voicechat.invite", source.getDisplayName(), Component.literal(group.getName()).withStyle(ChatFormatting.GRAY), ComponentUtils.wrapInSquareBrackets(FallbackTranslations.translatable(player, "message.voicechat.accept_invite").withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/voicechat join " + group.getId().toString() + passwordSuffix)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, FallbackTranslations.translatable(player, "message.voicechat.accept_invite.hover"))))).withStyle(ChatFormatting.GREEN)));
 
-            commandSource.getSource().sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.invite_successful", player.getDisplayName()), false);
+            commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.invite_successful", player.getDisplayName()), false);
 
             return 1;
         })));
@@ -174,27 +172,26 @@ public class VoicechatCommands {
             if (checkNoVoicechat(commandSource)) {
                 return 0;
             }
-            @Nullable ServerPlayer player = commandSource.getSource().getPlayer();
             if (!Voicechat.SERVER_CONFIG.groupsEnabled.get()) {
-                commandSource.getSource().sendFailure(FallbackTranslations.translatable(player, "message.voicechat.groups_disabled"));
+                commandSource.getSource().sendFailure(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.groups_disabled"));
                 return 1;
             }
 
             Server server = Voicechat.SERVER.getServer();
             if (server == null) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(player, "message.voicechat.voice_chat_unavailable"), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.voice_chat_unavailable"), false);
                 return 1;
             }
             ServerPlayer source = commandSource.getSource().getPlayerOrException();
 
             PlayerState state = server.getPlayerStateManager().getState(source.getUUID());
             if (state == null || !state.hasGroup()) {
-                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(player, "message.voicechat.not_in_group"), false);
+                commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.not_in_group"), false);
                 return 1;
             }
 
             server.getGroupManager().leaveGroup(source);
-            commandSource.getSource().sendSuccess(FallbackTranslations.translatable(player, "message.voicechat.leave_successful"), false);
+            commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.leave_successful"), false);
             return 1;
         }));
 
@@ -202,20 +199,20 @@ public class VoicechatCommands {
     }
 
     private static Server joinGroup(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
         if (!Voicechat.SERVER_CONFIG.groupsEnabled.get()) {
-            source.sendFailure(FallbackTranslations.translatable(player, "message.voicechat.groups_disabled"));
+            source.sendFailure(FallbackTranslations.translatable(source, "message.voicechat.groups_disabled"));
             return null;
         }
 
         Server server = Voicechat.SERVER.getServer();
         if (server == null) {
-            source.sendSuccess(FallbackTranslations.translatable(player, "message.voicechat.voice_chat_unavailable"), false);
+            source.sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.voice_chat_unavailable"), false);
             return null;
         }
+        ServerPlayer player = source.getPlayerOrException();
 
         if (!PermissionManager.INSTANCE.GROUPS_PERMISSION.hasPermission(player)) {
-            source.sendSuccess(FallbackTranslations.translatable(player, "message.voicechat.no_group_permission"), false);
+            source.sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.no_group_permission"), false);
             return null;
         }
 
@@ -229,15 +226,14 @@ public class VoicechatCommands {
         }
 
         List<Group> groups = server.getGroupManager().getGroups().values().stream().filter(group -> group.getName().equals(groupName)).collect(Collectors.toList());
-        @Nullable ServerPlayer player = source.getPlayer();
 
         if (groups.isEmpty()) {
-            source.sendFailure(FallbackTranslations.translatable(player, "message.voicechat.group_does_not_exist"));
+            source.sendFailure(FallbackTranslations.translatable(source, "message.voicechat.group_does_not_exist"));
             return 1;
         }
 
         if (groups.size() > 1) {
-            source.sendFailure(FallbackTranslations.translatable(player, "message.voicechat.group_name_not_unique"));
+            source.sendFailure(FallbackTranslations.translatable(source, "message.voicechat.group_name_not_unique"));
             return 1;
         }
 
@@ -253,23 +249,19 @@ public class VoicechatCommands {
     }
 
     private static int joinGroup(CommandSourceStack source, Server server, UUID groupID, @Nullable String password) throws CommandSyntaxException {
-        @Nullable ServerPlayer player = source.getPlayer();
         Group group = server.getGroupManager().getGroup(groupID);
 
         if (group == null) {
-            source.sendFailure(FallbackTranslations.translatable(player, "message.voicechat.group_does_not_exist"));
+            source.sendFailure(FallbackTranslations.translatable(source, "message.voicechat.group_does_not_exist"));
             return 1;
         }
 
         server.getGroupManager().joinGroup(group, source.getPlayerOrException(), password);
-        source.sendSuccess(FallbackTranslations.translatable(player, "message.voicechat.join_successful", Component.literal(group.getName()).withStyle(ChatFormatting.GRAY)), false);
+        source.sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.join_successful", Component.literal(group.getName()).withStyle(ChatFormatting.GRAY)), false);
         return 1;
     }
 
     private static int help(CommandDispatcher<CommandSourceStack> dispatcher, CommandContext<CommandSourceStack> commandSource) {
-        if (checkNoVoicechat(commandSource)) {
-            return 0;
-        }
         CommandNode<CommandSourceStack> voicechatCommand = dispatcher.getRoot().getChild(VOICECHAT_COMMAND);
         Map<CommandNode<CommandSourceStack>, String> map = dispatcher.getSmartUsage(voicechatCommand, commandSource.getSource());
         for (Map.Entry<CommandNode<CommandSourceStack>, String> entry : map.entrySet()) {
