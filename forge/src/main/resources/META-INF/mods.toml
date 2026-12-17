@@ -33,9 +33,3 @@ mandatory = true
 versionRange = "${minecraft_dependency}"
 ordering = "NONE"
 side = "BOTH"
-[[dependencies.voicechat]]
-modId = "cloth_config"
-mandatory = false
-versionRange = "[${cloth_config_version},)"
-ordering = "AFTER"
-side = "BOTH"
