@@ -2,6 +2,7 @@ package de.maxhenkel.voicechat.util;
 
 import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.voice.server.ServerVoiceEvents;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -17,6 +18,10 @@ import java.util.Map;
 public class FallbackTranslations {
 
     private static final Map<String, String> FALLBACK_TRANSLATIONS = loadFallbackTranslations();
+
+    public static MutableComponent translatable(CommandSourceStack source, String key, Object... args) {
+        return translatable(source.getEntity() instanceof ServerPlayer player ? player : null, key, args);
+    }
 
     public static MutableComponent translatable(@Nullable ServerPlayer player, String key, Object... args) {
         ServerVoiceEvents server = Voicechat.SERVER;

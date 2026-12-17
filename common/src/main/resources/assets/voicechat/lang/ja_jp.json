@@ -110,6 +110,7 @@
   "message.voicechat.macos_no_mic_permission": "マイクを使用する権限がありません。[システム設定] > [プライバシーとセキュリティー] を開き、マイクのアクセス許可を確認してください。",
   "message.voicechat.macos_unsupported_launcher": "あなたのランチャーはmacOSのマイク使用の権限をサポートしていません",
   "message.voicechat.player_no_voicechat": "%sは%sをインストールしていません",
+  "message.voicechat.player_not_found": "プレイヤーが見つかりませんでした",
   "message.voicechat.mute.enabled": "マイクをオン",
   "message.voicechat.mute.disabled": "マイクをオフ",
   "message.voicechat.disable.enabled": "スピーカーミュートを解除",
