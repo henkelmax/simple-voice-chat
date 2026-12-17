@@ -34,12 +34,6 @@ versionRange = "${minecraft_dependency}"
 ordering = "NONE"
 side = "BOTH"
 [[dependencies.voicechat]]
-modId = "cloth_config"
-mandatory = false
-versionRange = "[${cloth_config_version},)"
-ordering = "AFTER"
-side = "BOTH"
-[[dependencies.voicechat]]
 modId = "sound_physics_remastered"
 mandatory = false
 versionRange = "[1.5.2,)"
