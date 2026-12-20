@@ -11,7 +11,7 @@ public class NeoForgePermissionManager extends PermissionManager {
 
     @Override
     public Permission createPermissionInternal(String modId, String node, PermissionType type) {
-        return new NeoForgePermission(new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN, (player, playerUUID, context) -> type.hasPermission(player)), type);
+        return new NeoForgePermission(new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN, (permissionSet, playerUUID, context) -> type.hasPermission(permissionSet == null ? null : permissionSet.permissions())), type);
     }
 
     @SubscribeEvent
