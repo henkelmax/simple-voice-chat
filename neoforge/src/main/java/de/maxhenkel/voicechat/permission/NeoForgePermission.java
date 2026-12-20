@@ -29,8 +29,7 @@ public class NeoForgePermission implements Permission {
 
     @Override
     public Predicate<CommandSourceStack> getCommandRequirement() {
-        //TODO Fix this once https://github.com/neoforged/NeoForge/pull/3818 is merged
-        return type.getCommandRequirement();
+        return PermissionAPI.requires(node);
     }
 
     public PermissionNode<Boolean> getNode() {
