@@ -124,7 +124,9 @@ public class VoicechatCommand extends CommandBase {
                         return;
                     }
                     int packetLoss = (sent - received) * 100 / sent;
-                    commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_result", new TextComponentString(String.valueOf(averagePingMilliseconds)), new TextComponentString(String.valueOf(packetLoss)), new TextComponentString(String.valueOf(received)), new TextComponentString(String.valueOf(sent))));
+                    commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_success"));
+                    commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_round_trip", new TextComponentString(String.valueOf(averagePingMilliseconds))));
+                    commandSender.sendMessage(FallbackTranslations.translatable(commandSender, "message.voicechat.test_packet_loss", new TextComponentString(String.valueOf(packetLoss)), new TextComponentString(String.valueOf(received)), new TextComponentString(String.valueOf(sent))));
                 });
             }
 
