@@ -70,7 +70,9 @@ public class VoicechatCommands {
                             return;
                         }
                         int packetLoss = (sent - received) * 100 / sent;
-                        commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_result", averagePingMilliseconds, packetLoss, received, sent), false);
+                        commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_success"), false);
+                        commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_round_trip", averagePingMilliseconds), false);
+                        commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.test_packet_loss", packetLoss, received, sent), false);
                     });
                 }
 
