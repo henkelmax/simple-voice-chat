@@ -144,7 +144,9 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
                         return;
                     }
                     int packetLoss = (sent - received) * 100 / sent;
-                    NetManager.sendMessage(commandSender, "message.voicechat.test_result", String.valueOf(averagePingMilliseconds), String.valueOf(packetLoss), String.valueOf(received), String.valueOf(sent));
+                    NetManager.sendMessage(commandSender, "message.voicechat.test_success");
+                    NetManager.sendMessage(commandSender, "message.voicechat.test_round_trip", String.valueOf(averagePingMilliseconds));
+                    NetManager.sendMessage(commandSender, "message.voicechat.test_packet_loss", String.valueOf(packetLoss), String.valueOf(received), String.valueOf(sent));
                 });
             }
 
