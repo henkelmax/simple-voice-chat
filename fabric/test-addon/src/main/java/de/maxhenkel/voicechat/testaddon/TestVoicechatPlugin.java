@@ -66,17 +66,13 @@ public class TestVoicechatPlugin implements VoicechatPlugin {
         if (serverApi == null) {
             return;
         }
-        if (hidden) {
-            serverApi.hidePlayer(plugin, playerUuid, observerUuid);
-        } else {
-            serverApi.showPlayer(plugin, playerUuid, observerUuid);
-        }
+        serverApi.setHidden(plugin, playerUuid, observerUuid, hidden);
     }
 
     private void onInitializePlayerState(InitializePlayerStateEvent event) {
         UUID uuid = event.getPlayer().getUuid();
         if (TestAddon.HIDDEN.contains(uuid)) {
-            event.getVoicechat().hidePlayer(this, uuid);
+            event.getVoicechat().setHidden(this, uuid, true);
         }
         if (TestAddon.FORCE_MUTED.contains(uuid)) {
             event.getVoicechat().setForceMuted(this, uuid, true);
