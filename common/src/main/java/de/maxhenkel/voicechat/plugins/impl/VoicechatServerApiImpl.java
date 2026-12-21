@@ -212,35 +212,21 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
     }
 
     @Override
-    public void hidePlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
+    public void setHidden(VoicechatPlugin plugin, UUID player, @Nullable UUID observer, boolean hidden) {
         Server server = Voicechat.SERVER.getServer();
         if (server == null) {
             return;
         }
-        server.getPlayerStateManager().hidePlayer(plugin, player, observer);
+        server.getPlayerStateManager().setHidden(plugin, player, observer, hidden);
     }
 
     @Override
-    public void showPlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
-        Server server = Voicechat.SERVER.getServer();
-        if (server == null) {
-            return;
-        }
-        server.getPlayerStateManager().showPlayer(plugin, player, observer);
-    }
-
-    @Override
-    public boolean isHidden(UUID player, UUID observer) {
+    public boolean isHidden(@Nullable VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
         Server server = Voicechat.SERVER.getServer();
         if (server == null) {
             return false;
         }
-        EntityPlayerMP hiddenPlayer = server.getServer().getPlayerList().getPlayerByUUID(player);
-        EntityPlayerMP observingPlayer = server.getServer().getPlayerList().getPlayerByUUID(observer);
-        if (hiddenPlayer == null || observingPlayer == null) {
-            return false;
-        }
-        return !server.getPlayerStateManager().canSee(observingPlayer, hiddenPlayer);
+        return server.getPlayerStateManager().isHidden(plugin, player, observer);
     }
 
     @Override
@@ -259,6 +245,24 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
             return;
         }
         server.getPlayerStateManager().setForceDisabled(plugin, player, forceDisabled);
+    }
+
+    @Override
+    public boolean isForceMuted(@Nullable VoicechatPlugin plugin, UUID player) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return false;
+        }
+        return server.getPlayerStateManager().isForceMuted(plugin, player);
+    }
+
+    @Override
+    public boolean isForceDisabled(@Nullable VoicechatPlugin plugin, UUID player) {
+        Server server = Voicechat.SERVER.getServer();
+        if (server == null) {
+            return false;
+        }
+        return server.getPlayerStateManager().isForceDisabled(plugin, player);
     }
 
     @Override
