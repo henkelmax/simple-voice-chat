@@ -205,27 +205,18 @@ public interface VoicechatServerApi extends VoicechatApi {
     }
 
     /**
-     * Same as calling {@link #hidePlayer(VoicechatPlugin, UUID, UUID)} with <code>null</code> as the observer.
+     * Same as calling {@link #setHidden(VoicechatPlugin, UUID, UUID, boolean)} with <code>null</code> as the observer.
      *
      * @param plugin the plugin that hides the player
-     * @param player the UUID of the player to hide
+     * @param player the UUID of the player
+     * @param hidden if the player should be hidden from everyone - <code>false</code> removes all hides of the player that this plugin created, including the hides from specific observers
      */
-    default void hidePlayer(VoicechatPlugin plugin, UUID player) {
-        hidePlayer(plugin, player, null);
+    default void setHidden(VoicechatPlugin plugin, UUID player, boolean hidden) {
+        setHidden(plugin, player, null, hidden);
     }
 
     /**
-     * Same as calling {@link #showPlayer(VoicechatPlugin, UUID, UUID)} with <code>null</code> as the observer.
-     *
-     * @param plugin the plugin that hid the player
-     * @param player the UUID of the player to show
-     */
-    default void showPlayer(VoicechatPlugin plugin, UUID player) {
-        showPlayer(plugin, player, null);
-    }
-
-    /**
-     * Hides the player from the observer in voice chat.
+     * Hides or shows the player for the observer in voice chat.
      * <br/>
      * Hidden players don't show up in the voice chat state of the observer.
      * <br/>
@@ -235,37 +226,49 @@ public interface VoicechatServerApi extends VoicechatApi {
      * Use {@link de.maxhenkel.voicechat.api.events.InitializePlayerStateEvent} to hide a joining player before their state is broadcast.
      * This can also be called at any point of time, but calling it on a player that's not online will just get ignored.
      * <br/>
+     * Showing a player only removes the hides of this plugin.
+     * If this plugin hid the player from everyone, the player stays hidden from the observer if observer isn't <code>null</code>.
+     * <br/>
      * <b>NOTE</b>: Hiding a player doesn't mean the player can't be heard anymore. If you want this, you need to implement this yourself.
+     * <br/>
+     * <b>NOTE</b>: Showing a player doesn't mean the player isn't hidden anymore. Other voice chat plugins or vanish plugins/mods can still have the player hidden.
      *
      * @param plugin   the plugin that hides the player - Used to not cause conflicts between plugins
-     * @param player   the UUID of the player to hide
-     * @param observer the UUID of the player that should not see the player - <code>null</code> to hide the player from everyone
+     * @param player   the UUID of the player
+     * @param observer the UUID of the observer - <code>null</code> to hide the player from everyone, or to remove all hides of the player that this plugin created, including the hides from specific observers
+     * @param hidden   if the player should be hidden from the observer
      */
-    void hidePlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer);
-
-    /**
-     * Removes the hide of {@link #hidePlayer(VoicechatPlugin, UUID, UUID)}.
-     * <br/>
-     * If this plugin hid the player from everyone, the player stays hidden from the observer.
-     * <br/>
-     * <b>NOTE</b>: This doesn't mean a player isn't hidden anymore. Other voice chat plugins or vanish plugins/mods can still have a player hidden.
-     *
-     * @param plugin   the plugin that hid the player
-     * @param player   the UUID of the player to show
-     * @param observer the UUID of the player that should see the player again - <code>null</code> to remove all hides of the player that this plugin created, including the hides from specific observers
-     */
-    void showPlayer(VoicechatPlugin plugin, UUID player, @Nullable UUID observer);
+    void setHidden(VoicechatPlugin plugin, UUID player, @Nullable UUID observer, boolean hidden);
 
     /**
      * Checks if the player is hidden from the observer in voice chat.
+     * This combines the hides of vanish plugins/mods and all voice chat plugins.
      * <br/>
-     * This combines the hides of vanish plugins/mods and all voice chat plugins, see {@link #hidePlayer(VoicechatPlugin, UUID, UUID)}.
+     * <br/>
+     * Same as calling {@link #isHidden(VoicechatPlugin, UUID, UUID)} with <code>null</code> as the plugin.
      *
      * @param player   the UUID of the player
      * @param observer the UUID of the observer
      * @return if the player is hidden from the observer - always <code>false</code> if one of them isn't online
      */
-    boolean isHidden(UUID player, UUID observer);
+    default boolean isHidden(UUID player, @Nullable UUID observer) {
+        return isHidden(null, player, observer);
+    }
+
+    /**
+     * Checks if the player is hidden from the observer in voice chat.
+     * <br/>
+     * Providing <code>null</code> as the plugin combines the hides of vanish plugins/mods and all voice chat plugins (Same as {@link #isHidden(UUID, UUID)}).
+     * If the plugin is provided it will only show if this plugin hides the player. This doesn't necessarily mean the player is actually visible.
+     * <br/>
+     * Omitting the observer checks if the player has been hidden without an observer provided - i.e. fully hidden from everyone.
+     *
+     * @param plugin   the plugin
+     * @param player   the UUID of the player
+     * @param observer the UUID of the observer
+     * @return if the player is hidden from the observer - always <code>false</code> if one of them isn't online
+     */
+    boolean isHidden(@Nullable VoicechatPlugin plugin, UUID player, @Nullable UUID observer);
 
     /**
      * Force mutes the microphone of the player.
@@ -298,6 +301,50 @@ public interface VoicechatServerApi extends VoicechatApi {
      * @param forceDisabled if the player should be force disabled - <code>false</code> only removes the force disable of this plugin
      */
     void setForceDisabled(VoicechatPlugin plugin, UUID player, boolean forceDisabled);
+
+    /**
+     * Checks if a player is force muted.
+     * Same as calling {@link #isForceMuted(VoicechatPlugin, UUID)} with <code>null</code> as plugin.
+     *
+     * @param player the UUID of the player
+     * @return if the player is force muted
+     */
+    default boolean isForceMuted(UUID player) {
+        return isForceMuted(null, player);
+    }
+
+    /**
+     * Checks if a player is force muted.
+     * Providing <code>null</code> as the plugin checks if the player is actually force muted (Same as {@link #isForceMuted(UUID)}).
+     * If the plugin is provided, it will only show if this specific plugin force muted the player, which doesn't necessarily mean the player is not force muted.
+     *
+     * @param plugin the plugin
+     * @param player the UUID of the player
+     * @return if the player is force muted
+     */
+    boolean isForceMuted(@Nullable VoicechatPlugin plugin, UUID player);
+
+    /**
+     * Checks if a player is force disabled.
+     * Same as calling {@link #isForceDisabled(VoicechatPlugin, UUID)} with <code>null</code> as plugin.
+     *
+     * @param player the UUID of the player
+     * @return if the player is force disabled
+     */
+    default boolean isForceDisabled(UUID player) {
+        return isForceDisabled(null, player);
+    }
+
+    /**
+     * Checks if a player is force disabled.
+     * Providing <code>null</code> as the plugin checks if the player is actually force disabled (Same as {@link #isForceDisabled(UUID)}).
+     * If the plugin is provided, it will only show if this specific plugin force disabled the player, which doesn't necessarily mean the player is not force disabled.
+     *
+     * @param plugin the plugin
+     * @param player the UUID of the player
+     * @return if the player is force disabled
+     */
+    boolean isForceDisabled(@Nullable VoicechatPlugin plugin, UUID player);
 
     /**
      * Creates a new group.
