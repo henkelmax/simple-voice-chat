@@ -5,9 +5,9 @@ import de.maxhenkel.voicechat.voice.common.Utils;
 import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public class TalkCache {
@@ -19,8 +19,8 @@ public class TalkCache {
     private Supplier<Long> timestampSupplier;
 
     public TalkCache() {
-        this.playerCache = new HashMap<>();
-        this.categoryCache = new HashMap<>();
+        this.playerCache = new ConcurrentHashMap<>();
+        this.categoryCache = new ConcurrentHashMap<>();
         this.timestampSupplier = Utils::getMilliseconds;
     }
 
@@ -29,15 +29,7 @@ public class TalkCache {
     }
 
     private void updateTalking(UUID entity, boolean whispering, double audioLevel) {
-        PlayerCache talk = playerCache.get(entity);
-        if (talk == null) {
-            talk = new PlayerCache(timestampSupplier.get(), whispering, audioLevel);
-            playerCache.put(entity, talk);
-        } else {
-            talk.timestamp = timestampSupplier.get();
-            talk.whispering = whispering;
-            talk.audioLevel = audioLevel;
-        }
+        playerCache.put(entity, new PlayerCache(timestampSupplier.get(), whispering, audioLevel));
     }
 
     /**
@@ -107,14 +99,7 @@ public class TalkCache {
     }
 
     public void updateCategoryVolume(String category, double audioLevel) {
-        CategoryCache cache = categoryCache.get(category);
-        if (cache == null) {
-            cache = new CategoryCache(timestampSupplier.get(), audioLevel);
-            categoryCache.put(category, cache);
-        } else {
-            cache.timestamp = timestampSupplier.get();
-            cache.audioLevel = audioLevel;
-        }
+        categoryCache.put(category, new CategoryCache(timestampSupplier.get(), audioLevel));
     }
 
     public double getPlayerAudioLevel(UUID entity) {
@@ -140,9 +125,9 @@ public class TalkCache {
     }
 
     private static class PlayerCache {
-        private long timestamp;
-        private boolean whispering;
-        private double audioLevel;
+        private final long timestamp;
+        private final boolean whispering;
+        private final double audioLevel;
 
         public PlayerCache(long timestamp, boolean whispering, double audioLevel) {
             this.timestamp = timestamp;
@@ -152,8 +137,8 @@ public class TalkCache {
     }
 
     private static class CategoryCache {
-        private long timestamp;
-        private double audioLevel;
+        private final long timestamp;
+        private final double audioLevel;
 
         public CategoryCache(long timestamp, double audioLevel) {
             this.timestamp = timestamp;
