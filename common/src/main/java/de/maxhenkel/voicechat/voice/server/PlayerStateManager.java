@@ -61,7 +61,7 @@ public class PlayerStateManager {
             if (states.get(state.getUuid()) != state) {
                 return;
             }
-            for (ServerPlayer receiver : voicechatServer.getServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer receiver : ServerPlayerManager.getPlayers(voicechatServer.getServer())) {
                 if (stateOwner != null && !canSee(receiver, stateOwner)) {
                     continue;
                 }
@@ -73,7 +73,7 @@ public class PlayerStateManager {
 
     private synchronized void broadcastRemoveState(ServerPlayer stateOwner) {
         RemovePlayerStatePacket packet = new RemovePlayerStatePacket(stateOwner.getUUID());
-        for (ServerPlayer receiver : voicechatServer.getServer().getPlayerList().getPlayers()) {
+        for (ServerPlayer receiver : ServerPlayerManager.getPlayers(voicechatServer.getServer())) {
             if (!canSee(receiver, stateOwner)) {
                 continue;
             }
@@ -295,7 +295,7 @@ public class PlayerStateManager {
             return;
         }
         if (observerUuid == null) {
-            for (ServerPlayer observer : voicechatServer.getServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer observer : ServerPlayerManager.getPlayers(voicechatServer.getServer())) {
                 syncVisibility(player, observer);
             }
             return;
