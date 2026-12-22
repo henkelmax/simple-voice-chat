@@ -251,7 +251,7 @@ public interface VoicechatServerApi extends VoicechatApi {
      * @param observer the UUID of the observer
      * @return if the player is hidden from the observer - always <code>false</code> if one of them isn't online
      */
-    default boolean isHidden(UUID player, @Nullable UUID observer) {
+    default boolean isHidden(UUID player, UUID observer) {
         return isHidden(null, player, observer);
     }
 
@@ -260,15 +260,13 @@ public interface VoicechatServerApi extends VoicechatApi {
      * <br/>
      * Providing <code>null</code> as the plugin combines the hides of vanish plugins/mods and all voice chat plugins (Same as {@link #isHidden(UUID, UUID)}).
      * If the plugin is provided it will only show if this plugin hides the player. This doesn't necessarily mean the player is actually visible.
-     * <br/>
-     * Omitting the observer checks if the player has been hidden without an observer provided - i.e. fully hidden from everyone.
      *
      * @param plugin   the plugin
      * @param player   the UUID of the player
      * @param observer the UUID of the observer
      * @return if the player is hidden from the observer - always <code>false</code> if one of them isn't online
      */
-    boolean isHidden(@Nullable VoicechatPlugin plugin, UUID player, @Nullable UUID observer);
+    boolean isHidden(@Nullable VoicechatPlugin plugin, UUID player, UUID observer);
 
     /**
      * Force mutes the microphone of the player.

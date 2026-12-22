@@ -32,10 +32,6 @@ public class PlayerHider {
         return observers != null && observers.contains(observer);
     }
 
-    public boolean hidesFromEveryone(UUID player) {
-        return hiddenFromEveryone.contains(player);
-    }
-
     public void hide(UUID player, @Nullable UUID observer) {
         if (observer == null) {
             hiddenFromEveryone.add(player);
