@@ -270,7 +270,7 @@ public class Server extends Thread {
     }
 
     private class ProcessThread extends Thread {
-        private boolean running;
+        private volatile boolean running;
         private long lastKeepAlive;
         private long lastPermissionCheck;
 
