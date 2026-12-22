@@ -11,6 +11,7 @@ import de.maxhenkel.voicechat.voice.common.Utils;
 import de.maxhenkel.voicechat.voice.server.ClientConnection;
 import de.maxhenkel.voicechat.voice.server.ConnectionSecret;
 import de.maxhenkel.voicechat.voice.server.Server;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -120,7 +121,7 @@ public class LegacyProtocolV20 implements LegacyProtocol {
 
     private static void sendOverlayMessage(Server server, UUID playerUuid, String translationKey) {
         CooldownTimer.run(translationKey + playerUuid, 30_000L, () -> {
-            EntityPlayerMP player = server.getServer().getPlayerList().getPlayerByUUID(playerUuid);
+            EntityPlayerMP player = ServerPlayerManager.getPlayer(server.getServer(), playerUuid);
             if (player != null) {
                 player.sendStatusMessage(new TextComponentTranslation(translationKey), true);
             }

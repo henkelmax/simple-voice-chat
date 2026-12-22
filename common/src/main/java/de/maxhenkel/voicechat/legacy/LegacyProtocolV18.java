@@ -7,8 +7,9 @@ import de.maxhenkel.voicechat.voice.common.Secret;
 import de.maxhenkel.voicechat.voice.common.Utils;
 import de.maxhenkel.voicechat.voice.server.PlayerStateManager;
 import de.maxhenkel.voicechat.voice.server.Server;
-import net.minecraft.network.PacketBuffer;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.PacketBuffer;
 
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
@@ -40,7 +41,7 @@ public class LegacyProtocolV18 extends LegacyProtocolV20 {
             if (server == null) {
                 return null;
             }
-            EntityPlayerMP player = server.getServer().getPlayerList().getPlayerByUUID(((RemovePlayerStatePacket) packet).getId());
+            EntityPlayerMP player = ServerPlayerManager.getPlayer(server.getServer(), ((RemovePlayerStatePacket) packet).getId());
             if (player == null) {
                 return null;
             }

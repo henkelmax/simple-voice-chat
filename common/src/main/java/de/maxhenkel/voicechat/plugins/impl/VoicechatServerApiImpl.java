@@ -204,7 +204,7 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
         if (server == null) {
             return null;
         }
-        EntityPlayerMP player = server.getServer().getPlayerList().getPlayerByUUID(playerUuid);
+        EntityPlayerMP player = ServerPlayerManager.getPlayer(server.getServer(), playerUuid);
         if (player == null) {
             return null;
         }
