@@ -17,9 +17,12 @@ public class GroupEditBox extends EditBox {
 
     @Override
     public void insertText(String value) {
-        String newText = getValue() + value;
-        if (newText.isEmpty() || pattern.matcher(newText).matches()) {
-            super.insertText(value);
+        String oldText = getValue();
+        int oldCursorPosition = getCursorPosition();
+        super.insertText(value);
+        if (!value.isEmpty() && !pattern.matcher(getValue()).matches()) {
+            setValue(oldText);
+            moveCursorTo(oldCursorPosition, false);
         }
     }
 
