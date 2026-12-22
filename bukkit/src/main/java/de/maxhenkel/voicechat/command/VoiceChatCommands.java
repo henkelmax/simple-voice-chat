@@ -303,7 +303,10 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
             return;
         }
 
-        server.getGroupManager().joinGroup(group, commandSender, password);
+        if (!server.getGroupManager().joinGroup(group, commandSender, password)) {
+            NetManager.sendMessage(commandSender, "message.voicechat.join_failed");
+            return;
+        }
         NetManager.sendMessage(commandSender, "message.voicechat.join_successful", group.getName()); //TODO Make group name green
     }
 
@@ -320,7 +323,10 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        server.getGroupManager().leaveGroup(commandSender);
+        if (!server.getGroupManager().leaveGroup(commandSender)) {
+            NetManager.sendMessage(commandSender, "message.voicechat.leave_failed");
+            return true;
+        }
         NetManager.sendMessage(commandSender, "message.voicechat.leave_successful");
         return true;
     }
