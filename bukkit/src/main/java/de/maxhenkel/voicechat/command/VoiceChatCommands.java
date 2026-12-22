@@ -94,8 +94,8 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         return server.getGroupManager().getGroups().values().stream().map(Group::getName).distinct().map(s -> {
-            if (s.contains(" ")) {
-                return String.format("\"%s\"", s);
+            if (s.contains(" ") || s.startsWith("\"")) {
+                return String.format("\"%s\"", s.replace("\\", "\\\\").replace("\"", "\\\""));
             }
             return s;
         }).collect(Collectors.toList());
