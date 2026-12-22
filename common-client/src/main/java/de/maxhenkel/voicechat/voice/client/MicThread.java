@@ -302,7 +302,7 @@ public class MicThread extends Thread {
         return !running;
     }
 
-    private final AtomicLong sequenceNumber = new AtomicLong();
+    private static final AtomicLong sequenceNumber = new AtomicLong();
     private volatile boolean stopPacketSent = true;
 
     private void sendAudioPacket(short[] audio, boolean whispering) {
