@@ -8,7 +8,6 @@ import de.maxhenkel.voicechat.voice.common.NamedThreadPoolFactory;
 import de.maxhenkel.voicechat.voice.common.SoundPacket;
 import de.maxhenkel.voicechat.voice.common.Utils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
@@ -235,7 +234,7 @@ public class ClientVoicechat {
         return setRecording(recorder == null);
     }
 
-    public boolean setRecording(boolean recording) {
+    public synchronized boolean setRecording(boolean recording) {
         if (recording && !VoicechatClient.CLIENT_CONFIG.useNatives.get()) {
             Voicechat.LOGGER.warn("Tried to start a recording with natives being disabled");
             return false;
@@ -244,26 +243,19 @@ public class ClientVoicechat {
         if (recording == (recorder != null)) {
             return false;
         }
-        EntityPlayerSP player = Minecraft.getMinecraft().player;
         if (recording) {
             if (connection == null || !connection.getData().allowRecording()) {
-                if (player != null) {
-                    player.sendStatusMessage(new TextComponentTranslation("message.voicechat.recording_disabled"), true);
-                }
+                ChatUtils.sendOverlayMessage(new TextComponentTranslation("message.voicechat.recording_disabled"));
                 return false;
             }
             recorder = AudioRecorder.create();
-            if (player != null) {
-                player.sendStatusMessage(new TextComponentTranslation("message.voicechat.recording_started").setStyle(new Style().setColor(TextFormatting.DARK_RED)), true);
-            }
+            ChatUtils.sendOverlayMessage(new TextComponentTranslation("message.voicechat.recording_started").setStyle(new Style().setColor(TextFormatting.DARK_RED)));
             return true;
         }
 
         AudioRecorder rec = recorder;
         recorder = null;
-        if (player != null) {
-            player.sendStatusMessage(new TextComponentTranslation("message.voicechat.recording_stopped").setStyle(new Style().setColor(TextFormatting.DARK_RED)), true);
-        }
+        ChatUtils.sendOverlayMessage(new TextComponentTranslation("message.voicechat.recording_stopped").setStyle(new Style().setColor(TextFormatting.DARK_RED)));
         rec.saveAndClose();
         return true;
     }

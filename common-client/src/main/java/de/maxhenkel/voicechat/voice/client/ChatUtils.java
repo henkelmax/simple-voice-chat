@@ -58,4 +58,17 @@ public class ChatUtils {
             player.sendMessage(component);
         });
     }
+
+    /**
+     * Can be called from any thread. This will ensure its on the main thread
+     */
+    public static void sendOverlayMessage(ITextComponent component) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            if (mc.player != null) {
+                mc.player.sendStatusMessage(component, true);
+            }
+        });
+    }
+
 }
