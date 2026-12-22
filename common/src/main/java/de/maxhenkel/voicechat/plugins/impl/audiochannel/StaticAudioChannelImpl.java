@@ -10,8 +10,8 @@ import de.maxhenkel.voicechat.voice.server.ClientConnection;
 import de.maxhenkel.voicechat.voice.server.Group;
 import de.maxhenkel.voicechat.voice.server.Server;
 import de.maxhenkel.voicechat.voice.server.ServerGroupManager;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.PlayerList;
 
 import java.util.*;
 
@@ -43,14 +43,13 @@ public class StaticAudioChannelImpl extends AudioChannelImpl implements StaticAu
 
     private void broadcast(GroupSoundPacket packet) {
         synchronized (targets) {
-            PlayerList playerList = server.getServer().getPlayerList();
             ServerGroupManager groupManager = server.getGroupManager();
             for (UUID target : targets) {
                 ClientConnection connection = server.getConnection(target);
                 if (connection == null) {
                     continue;
                 }
-                ServerPlayer player = playerList.getPlayer(target);
+                ServerPlayer player = ServerPlayerManager.getPlayer(server.getServer(), target);
                 if (player == null) {
                     continue;
                 }
