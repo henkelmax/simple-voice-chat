@@ -84,7 +84,7 @@ public class PlayerStateManager {
     public synchronized void onPlayerCompatibilityCheckSucceeded(ServerPlayerEntity player) {
         List<PlayerState> stateList = new ArrayList<>(states.size());
         for (PlayerState state : states.values()) {
-            ServerPlayerEntity otherPlayer = voicechatServer.getServer().getPlayerList().getPlayer(state.getUuid());
+            ServerPlayerEntity otherPlayer = ServerPlayerManager.getPlayer(voicechatServer.getServer(), state.getUuid());
             if (otherPlayer == null) {
                 continue;
             }
@@ -153,7 +153,7 @@ public class PlayerStateManager {
             state.setDisconnected(true);
         }
 
-        @Nullable ServerPlayerEntity player = voicechatServer.getServer().getPlayerList().getPlayer(uuid);
+        @Nullable ServerPlayerEntity player = ServerPlayerManager.getPlayer(voicechatServer.getServer(), uuid);
 
         broadcastState(player, state);
         Voicechat.LOGGER.debug("Set state of {} to disconnected: {}", uuid, state);
@@ -193,7 +193,7 @@ public class PlayerStateManager {
     }
 
     private void setForced(Map<UUID, Set<String>> forcingPlugins, VoicechatPlugin plugin, UUID playerUuid, boolean forced) {
-        ServerPlayerEntity player = voicechatServer.getServer().getPlayerList().getPlayer(playerUuid);
+        ServerPlayerEntity player = ServerPlayerManager.getPlayer(voicechatServer.getServer(), playerUuid);
         if (player == null) {
             return;
         }
@@ -261,11 +261,11 @@ public class PlayerStateManager {
     }
 
     public boolean isHidden(@Nullable VoicechatPlugin plugin, UUID playerUuid, UUID observerUuid) {
-        ServerPlayerEntity player = voicechatServer.getServer().getPlayerList().getPlayer(playerUuid);
+        ServerPlayerEntity player = ServerPlayerManager.getPlayer(voicechatServer.getServer(), playerUuid);
         if (player == null) {
             return false;
         }
-        ServerPlayerEntity observer = voicechatServer.getServer().getPlayerList().getPlayer(observerUuid);
+        ServerPlayerEntity observer = ServerPlayerManager.getPlayer(voicechatServer.getServer(), observerUuid);
         if (observer == null || playerUuid.equals(observerUuid)) {
             return false;
         }
@@ -286,11 +286,11 @@ public class PlayerStateManager {
     }
 
     private boolean isOnline(UUID playerUuid) {
-        return voicechatServer.getServer().getPlayerList().getPlayer(playerUuid) != null;
+        return ServerPlayerManager.getPlayer(voicechatServer.getServer(), playerUuid) != null;
     }
 
     private void syncVisibility(UUID playerUuid, @Nullable UUID observerUuid) {
-        ServerPlayerEntity player = voicechatServer.getServer().getPlayerList().getPlayer(playerUuid);
+        ServerPlayerEntity player = ServerPlayerManager.getPlayer(voicechatServer.getServer(), playerUuid);
         if (player == null) {
             return;
         }
@@ -300,7 +300,7 @@ public class PlayerStateManager {
             }
             return;
         }
-        ServerPlayerEntity observer = voicechatServer.getServer().getPlayerList().getPlayer(observerUuid);
+        ServerPlayerEntity observer = ServerPlayerManager.getPlayer(voicechatServer.getServer(), observerUuid);
         if (observer != null) {
             syncVisibility(player, observer);
         }

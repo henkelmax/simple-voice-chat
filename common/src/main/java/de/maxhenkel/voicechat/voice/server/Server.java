@@ -355,7 +355,7 @@ public class Server extends Thread {
                         connection = new ClientConnection(connectionSecret, message.getAddress());
                         connections.put(connection.getPlayerUUID(), connection);
                         Voicechat.LOGGER.info("Successfully validated connection of player {}", connection.getPlayerUUID());
-                        ServerPlayerEntity player = server.getPlayerList().getPlayer(connection.getPlayerUUID());
+                        ServerPlayerEntity player = ServerPlayerManager.getPlayer(server, connection.getPlayerUUID());
                         if (player != null) {
                             CommonCompatibilityManager.INSTANCE.emitServerVoiceChatConnectedEvent(player);
                             PluginManager.instance().onPlayerConnected(player);
@@ -399,7 +399,7 @@ public class Server extends Thread {
     }
 
     private void kickForExceedingRateLimit(UUID playerUuid) {
-        ServerPlayerEntity player = server.getPlayerList().getPlayer(playerUuid);
+        ServerPlayerEntity player = ServerPlayerManager.getPlayer(server, playerUuid);
         if (player == null) {
             return;
         }
@@ -408,7 +408,7 @@ public class Server extends Thread {
     }
 
     public void onMicPacket(UUID playerUuid, MicPacket packet) {
-        ServerPlayerEntity player = server.getPlayerList().getPlayer(playerUuid);
+        ServerPlayerEntity player = ServerPlayerManager.getPlayer(server, playerUuid);
         if (player == null) {
             return;
         }
@@ -446,7 +446,7 @@ public class Server extends Thread {
             if (senderState.getUuid().equals(state.getUuid())) {
                 continue;
             }
-            ServerPlayerEntity p = server.getPlayerList().getPlayer(state.getUuid());
+            ServerPlayerEntity p = ServerPlayerManager.getPlayer(server, state.getUuid());
             if (p == null) {
                 continue;
             }
@@ -560,7 +560,7 @@ public class Server extends Thread {
                 // Don't call disconnectClient here!
                 connectionSecrets.remove(connection.getPlayerUUID());
                 Voicechat.LOGGER.info("Player {} timed out", connection.getPlayerUUID());
-                ServerPlayerEntity player = server.getPlayerList().getPlayer(connection.getPlayerUUID());
+                ServerPlayerEntity player = ServerPlayerManager.getPlayer(server, connection.getPlayerUUID());
                 if (player != null) {
                     Voicechat.LOGGER.info("Reconnecting player {}", player.getName().getString());
                     Voicechat.SERVER.initializePlayerConnection(player);
@@ -582,7 +582,7 @@ public class Server extends Thread {
 
     private void pollPermissions() {
         for (PlayerState state : playerStateManager.getStates()) {
-            ServerPlayerEntity player = server.getPlayerList().getPlayer(state.getUuid());
+            ServerPlayerEntity player = ServerPlayerManager.getPlayer(server, state.getUuid());
             if (player != null) {
                 playerStateManager.evaluateForcedState(player);
             }

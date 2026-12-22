@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
@@ -23,6 +24,12 @@ public class ServerPlayerManager {
         // This filters out null values. Duplicates are tolerable
         players.removeIf(Objects::isNull);
         return players;
+    }
+
+    @Nullable
+    public static ServerPlayerEntity getPlayer(MinecraftServer server, UUID playerUuid) {
+        //TODO Potentially handle off-thread access issues
+        return server.getPlayerList().getPlayer(playerUuid);
     }
 
     public static Collection<ServerPlayerEntity> getPlayersInRange(ServerWorld level, Vector3d pos, double range, @Nullable Predicate<ServerPlayerEntity> filter) {
