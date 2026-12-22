@@ -10,7 +10,6 @@ import de.maxhenkel.voicechat.voice.common.SoundPacket;
 import de.maxhenkel.voicechat.voice.common.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.TranslatableComponent;
 
 import javax.annotation.Nullable;
@@ -237,7 +236,7 @@ public class ClientVoicechat {
         return setRecording(recorder == null);
     }
 
-    public boolean setRecording(boolean recording) {
+    public synchronized boolean setRecording(boolean recording) {
         if (recording && !VoicechatClient.CLIENT_CONFIG.useNatives.get()) {
             Voicechat.LOGGER.warn("Tried to start a recording with natives being disabled");
             return false;
@@ -246,26 +245,19 @@ public class ClientVoicechat {
         if (recording == (recorder != null)) {
             return false;
         }
-        LocalPlayer player = Minecraft.getInstance().player;
         if (recording) {
             if (connection == null || !connection.getData().allowRecording()) {
-                if (player != null) {
-                    player.displayClientMessage(new TranslatableComponent("message.voicechat.recording_disabled"), true);
-                }
+                ChatUtils.sendOverlayMessage(new TranslatableComponent("message.voicechat.recording_disabled"));
                 return false;
             }
             recorder = AudioRecorder.create();
-            if (player != null) {
-                player.displayClientMessage(new TranslatableComponent("message.voicechat.recording_started").withStyle(ChatFormatting.DARK_RED), true);
-            }
+            ChatUtils.sendOverlayMessage(new TranslatableComponent("message.voicechat.recording_started").withStyle(ChatFormatting.DARK_RED));
             return true;
         }
 
         AudioRecorder rec = recorder;
         recorder = null;
-        if (player != null) {
-            player.displayClientMessage(new TranslatableComponent("message.voicechat.recording_stopped").withStyle(ChatFormatting.DARK_RED), true);
-        }
+        ChatUtils.sendOverlayMessage(new TranslatableComponent("message.voicechat.recording_stopped").withStyle(ChatFormatting.DARK_RED));
         rec.saveAndClose();
         return true;
     }
