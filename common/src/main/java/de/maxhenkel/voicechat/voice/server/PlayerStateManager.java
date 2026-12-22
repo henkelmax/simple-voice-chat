@@ -260,13 +260,10 @@ public class PlayerStateManager {
         syncVisibility(playerUuid, observerUuid);
     }
 
-    public boolean isHidden(@Nullable VoicechatPlugin plugin, UUID playerUuid, @Nullable UUID observerUuid) {
+    public boolean isHidden(@Nullable VoicechatPlugin plugin, UUID playerUuid, UUID observerUuid) {
         ServerPlayerEntity player = voicechatServer.getServer().getPlayerList().getPlayer(playerUuid);
         if (player == null) {
             return false;
-        }
-        if (observerUuid == null) {
-            return isHiddenFromEveryone(plugin, player);
         }
         ServerPlayerEntity observer = voicechatServer.getServer().getPlayerList().getPlayer(observerUuid);
         if (observer == null || playerUuid.equals(observerUuid)) {
@@ -277,29 +274,6 @@ public class PlayerStateManager {
         }
         PlayerHider hider = hiders.get(plugin.getPluginId());
         return hider != null && hider.hides(playerUuid, observerUuid);
-    }
-
-    private boolean isHiddenFromEveryone(@Nullable VoicechatPlugin plugin, ServerPlayerEntity player) {
-        if (plugin != null) {
-            PlayerHider hider = hiders.get(plugin.getPluginId());
-            return hider != null && hider.hidesFromEveryone(player.getUUID());
-        }
-        for (PlayerHider hider : hiders.values()) {
-            if (hider.hidesFromEveryone(player.getUUID())) {
-                return true;
-            }
-        }
-        boolean anyOtherPlayer = false;
-        for (ServerPlayerEntity observer : voicechatServer.getServer().getPlayerList().getPlayers()) {
-            if (observer.getUUID().equals(player.getUUID())) {
-                continue;
-            }
-            if (canSee(observer, player)) {
-                return false;
-            }
-            anyOtherPlayer = true;
-        }
-        return anyOtherPlayer;
     }
 
     private boolean isHiddenByPlugin(UUID playerUuid, UUID observerUuid) {

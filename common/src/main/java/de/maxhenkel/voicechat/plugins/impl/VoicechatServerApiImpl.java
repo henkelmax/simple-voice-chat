@@ -222,7 +222,7 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
     }
 
     @Override
-    public boolean isHidden(@Nullable VoicechatPlugin plugin, UUID player, @Nullable UUID observer) {
+    public boolean isHidden(@Nullable VoicechatPlugin plugin, UUID player, UUID observer) {
         Server server = Voicechat.SERVER.getServer();
         if (server == null) {
             return false;
