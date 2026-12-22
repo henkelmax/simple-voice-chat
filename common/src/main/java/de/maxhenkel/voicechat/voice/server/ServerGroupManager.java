@@ -103,28 +103,28 @@ public class ServerGroupManager {
         }
     }
 
-    public void joinGroup(@Nullable Group group, ServerPlayerEntity player, @Nullable String password) {
+    public boolean joinGroup(@Nullable Group group, ServerPlayerEntity player, @Nullable String password) {
         if (group == null) {
-            return;
+            return false;
         }
 
         PlayerState state = getStates().getState(player.getUUID());
         if (state != null && group.getId().equals(state.getGroup())) {
-            return;
+            return true;
         }
 
         if (group.getPassword() != null && !group.getPassword().equals(password)) {
             NetManager.sendToClient(player, new JoinedGroupPacket(null, true));
-            return;
+            return false;
         }
 
         boolean switchingGroup = state != null && state.hasGroup();
         if (switchingGroup && PluginManager.instance().onLeaveGroup(player)) {
-            return;
+            return false;
         }
 
         if (PluginManager.instance().onJoinGroup(player, group)) {
-            return;
+            return false;
         }
 
         PlayerStateManager manager = getStates();
@@ -135,11 +135,12 @@ public class ServerGroupManager {
         if (switchingGroup) {
             cleanupGroups();
         }
+        return true;
     }
 
-    public void leaveGroup(ServerPlayerEntity player) {
+    public boolean leaveGroup(ServerPlayerEntity player) {
         if (PluginManager.instance().onLeaveGroup(player)) {
-            return;
+            return false;
         }
 
         PlayerStateManager manager = getStates();
@@ -147,6 +148,7 @@ public class ServerGroupManager {
         NetManager.sendToClient(player, new JoinedGroupPacket(null, false));
 
         cleanupGroups();
+        return true;
     }
 
     public void cleanupGroups() {
