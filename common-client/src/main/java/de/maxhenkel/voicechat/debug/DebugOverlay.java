@@ -203,7 +203,7 @@ public class DebugOverlay {
     }
 
     private class TimerThread extends Thread {
-        private boolean stopped;
+        private volatile boolean stopped;
 
         private TimerThread() {
             setName("Voicechat Debug Overlay Thread");
