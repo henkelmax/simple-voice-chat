@@ -7,6 +7,7 @@ import de.maxhenkel.voicechat.voice.common.Secret;
 import de.maxhenkel.voicechat.voice.common.Utils;
 import de.maxhenkel.voicechat.voice.server.PlayerStateManager;
 import de.maxhenkel.voicechat.voice.server.Server;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -40,7 +41,7 @@ public class LegacyProtocolV18 extends LegacyProtocolV20 {
             if (server == null) {
                 return null;
             }
-            ServerPlayer player = server.getServer().getPlayerList().getPlayer(((RemovePlayerStatePacket) packet).getId());
+            ServerPlayer player = ServerPlayerManager.getPlayer(server.getServer(), ((RemovePlayerStatePacket) packet).getId());
             if (player == null) {
                 return null;
             }
