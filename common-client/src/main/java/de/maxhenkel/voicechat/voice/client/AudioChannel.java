@@ -14,6 +14,7 @@ import de.maxhenkel.voicechat.voice.client.speaker.SpeakerException;
 import de.maxhenkel.voicechat.voice.client.speaker.SpeakerManager;
 import de.maxhenkel.voicechat.voice.common.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.util.math.Vec3d;
@@ -218,7 +219,11 @@ public class AudioChannel extends Thread {
             appendRecording(() -> PositionalAudioUtils.convertToStereo(processedMonoData));
         } else if (packet instanceof PlayerSoundPacket) {
             PlayerSoundPacket soundPacket = (PlayerSoundPacket) packet;
-            @Nullable Entity entity = minecraft.world.getPlayerEntityByUUID(soundPacket.getSender());
+            WorldClient level = minecraft.world;
+            if (level == null) {
+                return;
+            }
+            @Nullable Entity entity = level.getPlayerEntityByUUID(soundPacket.getSender());
             if (entity == null) {
                 Vec3d position = camera.position();
                 AxisAlignedBB box = new AxisAlignedBB(
@@ -229,7 +234,7 @@ public class AudioChannel extends Thread {
                         position.y + soundPacket.getDistance() + 1F,
                         position.z + soundPacket.getDistance() + 1F
                 );
-                entity = minecraft.world.getEntitiesInAABBexcluding(null, box, e -> e.getUniqueID().equals(soundPacket.getSender())).stream().findAny().orElse(null);
+                entity = level.getEntitiesInAABBexcluding(null, box, e -> e.getUniqueID().equals(soundPacket.getSender())).stream().findAny().orElse(null);
                 if (entity == null) {
                     return;
                 }
@@ -288,13 +293,15 @@ public class AudioChannel extends Thread {
     }
 
     private void appendRecording(Supplier<short[]> stereo) {
-        if (client.getRecorder() != null) {
-            try {
-                client.getRecorder().appendChunk(uuid, Utils.getMilliseconds(), stereo.get());
-            } catch (IOException e) {
-                Voicechat.LOGGER.error("Failed to record audio", e);
-                client.setRecording(false);
-            }
+        AudioRecorder recorder = client.getRecorder();
+        if (recorder == null) {
+            return;
+        }
+        try {
+            recorder.appendChunk(uuid, Utils.getMilliseconds(), stereo.get());
+        } catch (IOException e) {
+            Voicechat.LOGGER.error("Failed to record audio", e);
+            client.setRecording(false);
         }
     }
 

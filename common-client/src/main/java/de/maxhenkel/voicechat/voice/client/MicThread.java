@@ -310,10 +310,15 @@ public class MicThread extends Thread {
             connection.sendToServer(new NetworkMessage(new MicPacket(encoded, whispering, sequenceNumber.getAndIncrement())));
             stopPacketSent = false;
         }
+        if (client == null) {
+            return;
+        }
+        AudioRecorder recorder = client.getRecorder();
+        if (recorder == null) {
+            return;
+        }
         try {
-            if (client != null && client.getRecorder() != null) {
-                client.getRecorder().appendChunk(Minecraft.getMinecraft().getSession().getProfile().getId(), Utils.getMilliseconds(), PositionalAudioUtils.convertToStereo(audio));
-            }
+            recorder.appendChunk(Minecraft.getMinecraft().getSession().getProfile().getId(), Utils.getMilliseconds(), PositionalAudioUtils.convertToStereo(audio));
         } catch (IOException e) {
             Voicechat.LOGGER.error("Failed to record audio", e);
             client.setRecording(false);
