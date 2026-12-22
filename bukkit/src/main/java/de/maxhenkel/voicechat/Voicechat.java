@@ -16,7 +16,6 @@ import de.maxhenkel.voicechat.net.NetManager;
 import de.maxhenkel.voicechat.plugins.PluginManager;
 import de.maxhenkel.voicechat.plugins.impl.BukkitVoicechatServiceImpl;
 import de.maxhenkel.voicechat.voice.server.ServerVoiceEvents;
-import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
@@ -120,7 +119,6 @@ public final class Voicechat extends JavaPlugin {
             SERVER.init();
 
             Bukkit.getPluginManager().registerEvents(SERVER, this);
-            ServerPlayerManager.init(this);
         });
     }
 

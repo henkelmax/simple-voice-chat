@@ -26,7 +26,6 @@ public class ServerConfig {
     public ConfigEntry<Integer> loginTimeout;
     public ConfigEntry<Double> broadcastRange;
     public ConfigEntry<Boolean> allowPings;
-    public ConfigEntry<Boolean> threadedServerSupport;
     public ConfigEntry<Boolean> backwardsCompatibility;
 
     public ServerConfig(ConfigBuilder builder) {
@@ -120,11 +119,6 @@ public class ServerConfig {
         allowPings = builder
                 .booleanEntry("allow_pings", true,
                         "If the voice chat server should reply to external pings"
-                );
-        threadedServerSupport = builder
-                .booleanEntry("threaded_server_support", true,
-                        "If the voice chat should support servers that run multiple threads, like Folia",
-                        "Disabling this may slightly improve performance, but can cause issues on servers that don't run everything on a single thread"
                 );
         backwardsCompatibility = builder
                 .booleanEntry("backwards_compatibility", false,
