@@ -198,7 +198,7 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
         if (server == null) {
             return null;
         }
-        net.minecraft.server.level.ServerPlayer player = server.getServer().getPlayerList().getPlayer(playerUuid);
+        net.minecraft.server.level.ServerPlayer player = ServerPlayerManager.getPlayer(server.getServer(), playerUuid);
         if (player == null) {
             return null;
         }
