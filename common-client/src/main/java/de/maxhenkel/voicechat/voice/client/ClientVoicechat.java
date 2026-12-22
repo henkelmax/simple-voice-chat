@@ -13,9 +13,9 @@ import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 
 import javax.annotation.Nullable;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -46,7 +46,7 @@ public class ClientVoicechat {
     public ClientVoicechat() {
         this.startTime = Utils.getMilliseconds();
         this.talkCache = new TalkCache();
-        this.audioChannels = new HashMap<>();
+        this.audioChannels = new ConcurrentHashMap<>();
         this.soundManagerExecutor = Executors.newSingleThreadExecutor(NamedThreadPoolFactory.create("VoicechatSoundManagerThread"));
         // this.speakerDeviceTracker = new DeviceTracker("speaker", SoundManager::getDefaultSpeaker, SoundManager::getAllSpeakers, VoicechatClient.CLIENT_CONFIG.speaker::get);
         reloadSoundManager();
