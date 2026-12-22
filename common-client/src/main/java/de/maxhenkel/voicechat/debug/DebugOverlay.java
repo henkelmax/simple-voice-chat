@@ -23,7 +23,7 @@ public class DebugOverlay {
     private TimerThread timer;
 
     public DebugOverlay() {
-        audioChannelInfoMap = new LinkedHashMap<>();
+        audioChannelInfoMap = Collections.synchronizedMap(new LinkedHashMap<>());
         ClientCompatibilityManager.INSTANCE.onRenderHUD(this::render);
     }
 
@@ -72,32 +72,35 @@ public class DebugOverlay {
 
     private void addAudioChannelStrings(List<String> strings) {
         strings.add(String.format("Audio Channels: %s", audioChannelInfoMap.size()));
-        ArrayList<Map.Entry<UUID, AudioChannelInfo>> entries = new ArrayList<>(audioChannelInfoMap.entrySet());
-        for (int i = 0; i < entries.size() && i < MAX_AUDIO_CHANNELS; i++) {
-            Map.Entry<UUID, AudioChannelInfo> entry = entries.get(i);
-            AudioChannelInfo audioChannel = entry.getValue();
-            if (audioChannel.audioBufferCount < 0) {
-                strings.add(String.format(
-                        "ID: %s Packets: %s Reordering: %S Lost: %s Queue: STOPPED",
-                        entry.getKey().toString().substring(24),
-                        audioChannel.bufferedPackets,
-                        audioChannel.packetReorderingBuffer,
-                        audioChannel.lostPackets
-                ));
-            } else {
-                strings.add(String.format(
-                        "ID: %s Packets: %s Reordering: %S Lost: %s Queue: %s/%s",
-                        entry.getKey().toString().substring(24),
-                        audioChannel.bufferedPackets,
-                        audioChannel.packetReorderingBuffer,
-                        audioChannel.lostPackets,
-                        audioChannel.audioBufferCount,
-                        audioChannel.audioBufferSize
-                ));
+        synchronized (audioChannelInfoMap) {
+            int count = 0;
+            for (AudioChannelInfo audioChannel : audioChannelInfoMap.values()) {
+                if (count++ >= MAX_AUDIO_CHANNELS) {
+                    break;
+                }
+                if (audioChannel.audioBufferCount < 0) {
+                    strings.add(String.format(
+                            "ID: %s Packets: %s Reordering: %S Lost: %s Queue: STOPPED",
+                            audioChannel.id.toString().substring(24),
+                            audioChannel.bufferedPackets,
+                            audioChannel.packetReorderingBuffer,
+                            audioChannel.lostPackets
+                    ));
+                } else {
+                    strings.add(String.format(
+                            "ID: %s Packets: %s Reordering: %S Lost: %s Queue: %s/%s",
+                            audioChannel.id.toString().substring(24),
+                            audioChannel.bufferedPackets,
+                            audioChannel.packetReorderingBuffer,
+                            audioChannel.lostPackets,
+                            audioChannel.audioBufferCount,
+                            audioChannel.audioBufferSize
+                    ));
+                }
             }
-        }
-        if (entries.size() > 4) {
-            strings.add(String.format("%s more channels", entries.size() - MAX_AUDIO_CHANNELS));
+            if (audioChannelInfoMap.size() > MAX_AUDIO_CHANNELS) {
+                strings.add(String.format("%s more channels", audioChannelInfoMap.size() - MAX_AUDIO_CHANNELS));
+            }
         }
     }
 
