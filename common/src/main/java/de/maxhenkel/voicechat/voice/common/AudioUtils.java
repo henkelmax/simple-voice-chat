@@ -110,8 +110,8 @@ public class AudioUtils {
     public static double getHighestAudioLevel(short[] samples) {
         short highest = 0;
         for (short sample : samples) {
-            if (Math.abs(sample) > highest) {
-                highest = (short) Math.abs(sample);
+            if (Math.abs(sample) > Math.abs(highest)) {
+                highest = sample;
             }
         }
         return sampleDb(highest);
