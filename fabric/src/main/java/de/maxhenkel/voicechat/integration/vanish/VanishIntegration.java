@@ -3,6 +3,7 @@ package de.maxhenkel.voicechat.integration.vanish;
 import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.events.VanishEvents;
 import de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import me.drex.vanish.api.VanishAPI;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -36,7 +37,7 @@ public class VanishIntegration {
         }
         try {
             me.drex.vanish.api.VanishEvents.VANISH_EVENT.register((vanishPlayer, vanish) -> {
-                for (ServerPlayer player : vanishPlayer.getServer().getPlayerList().getPlayers()) {
+                for (ServerPlayer player : ServerPlayerManager.getPlayers(vanishPlayer.getServer())) {
                     if (vanish) {
                         if (CommonCompatibilityManager.INSTANCE.canSee(player, vanishPlayer)) {
                             continue;
