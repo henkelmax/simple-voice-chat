@@ -190,7 +190,10 @@ public class VoicechatCommands {
                 return 1;
             }
 
-            server.getGroupManager().leaveGroup(source);
+            if (!server.getGroupManager().leaveGroup(source)) {
+                commandSource.getSource().sendFailure(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.leave_failed"));
+                return 1;
+            }
             commandSource.getSource().sendSuccess(FallbackTranslations.translatable(commandSource.getSource(), "message.voicechat.leave_successful"), false);
             return 1;
         }));
@@ -256,7 +259,10 @@ public class VoicechatCommands {
             return 1;
         }
 
-        server.getGroupManager().joinGroup(group, source.getPlayerOrException(), password);
+        if (!server.getGroupManager().joinGroup(group, source.getPlayerOrException(), password)) {
+            source.sendFailure(FallbackTranslations.translatable(source, "message.voicechat.join_failed"));
+            return 1;
+        }
         source.sendSuccess(FallbackTranslations.translatable(source, "message.voicechat.join_successful", new TextComponent(group.getName()).withStyle(ChatFormatting.GRAY)), false);
         return 1;
     }
