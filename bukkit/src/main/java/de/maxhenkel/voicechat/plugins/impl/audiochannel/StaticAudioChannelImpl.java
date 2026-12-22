@@ -10,7 +10,7 @@ import de.maxhenkel.voicechat.voice.server.ClientConnection;
 import de.maxhenkel.voicechat.voice.server.Group;
 import de.maxhenkel.voicechat.voice.server.Server;
 import de.maxhenkel.voicechat.voice.server.ServerGroupManager;
-import org.bukkit.Bukkit;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -49,7 +49,7 @@ public class StaticAudioChannelImpl extends AudioChannelImpl implements StaticAu
                 if (connection == null) {
                     continue;
                 }
-                Player player = Bukkit.getPlayer(target);
+                Player player = ServerPlayerManager.getPlayer(target);
                 if (player == null) {
                     continue;
                 }

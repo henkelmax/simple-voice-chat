@@ -9,6 +9,7 @@ import de.maxhenkel.voicechat.voice.server.ClientConnection;
 import de.maxhenkel.voicechat.voice.server.Group;
 import de.maxhenkel.voicechat.voice.server.PingManager;
 import de.maxhenkel.voicechat.voice.server.Server;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -351,7 +352,7 @@ public class VoiceChatCommands implements CommandExecutor, TabCompleter {
         }
         try {
             UUID uuid = UUID.fromString(playerArg);
-            return commandSender.getServer().getPlayer(uuid);
+            return ServerPlayerManager.getPlayer(uuid);
         } catch (IllegalArgumentException e) {
             return null;
         }

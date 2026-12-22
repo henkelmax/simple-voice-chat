@@ -27,7 +27,6 @@ import de.maxhenkel.voicechat.voice.common.SoundPacket;
 import de.maxhenkel.voicechat.voice.server.ClientConnection;
 import de.maxhenkel.voicechat.voice.server.Server;
 import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
-import org.bukkit.Bukkit;
 import org.bukkit.World;
 
 import javax.annotation.Nullable;
@@ -198,7 +197,7 @@ public class VoicechatServerApiImpl extends VoicechatApiImpl implements Voicecha
     @Nullable
     @Override
     public VoicechatConnection getConnectionOf(UUID playerUuid) {
-        org.bukkit.entity.Player player = Bukkit.getPlayer(playerUuid);
+        org.bukkit.entity.Player player = ServerPlayerManager.getPlayer(playerUuid);
         if (player == null) {
             return null;
         }

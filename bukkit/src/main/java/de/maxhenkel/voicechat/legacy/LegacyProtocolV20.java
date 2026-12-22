@@ -13,8 +13,8 @@ import de.maxhenkel.voicechat.voice.common.Utils;
 import de.maxhenkel.voicechat.voice.server.ClientConnection;
 import de.maxhenkel.voicechat.voice.server.ConnectionSecret;
 import de.maxhenkel.voicechat.voice.server.Server;
+import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import io.netty.buffer.Unpooled;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import javax.annotation.Nullable;
@@ -122,7 +122,7 @@ public class LegacyProtocolV20 implements LegacyProtocol {
     private static void sendStatusMessage(UUID playerUuid, String translationKey) {
         CooldownTimer.run(translationKey + playerUuid, 30_000L, () -> {
             Voicechat.compatibility.runTask(() -> {
-                Player player = Bukkit.getPlayer(playerUuid);
+                Player player = ServerPlayerManager.getPlayer(playerUuid);
                 if (player != null) {
                     NetManager.sendStatusMessage(player, translationKey);
                 }

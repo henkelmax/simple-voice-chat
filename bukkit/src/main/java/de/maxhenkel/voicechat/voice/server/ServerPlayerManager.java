@@ -9,9 +9,16 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 public class ServerPlayerManager {
+
+    @Nullable
+    public static Player getPlayer(UUID playerUuid) {
+        //TODO Potentially handle off-thread access issues
+        return Bukkit.getPlayer(playerUuid);
+    }
 
     public static Collection<Player> getPlayersInRange(World world, Location pos, double range, @Nullable Predicate<Player> filter) {
         List<Player> nearbyPlayers = new ArrayList<>();

@@ -8,7 +8,6 @@ import de.maxhenkel.voicechat.net.*;
 import de.maxhenkel.voicechat.permission.PermissionManager;
 import de.maxhenkel.voicechat.plugins.PluginManager;
 import de.maxhenkel.voicechat.voice.common.PlayerState;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -129,7 +128,7 @@ public class PlayerStateManager implements Listener {
     public synchronized void onPlayerCompatibilityCheckSucceeded(Player player) {
         List<PlayerState> stateList = new ArrayList<>(states.size());
         for (PlayerState state : states.values()) {
-            Player otherPlayer = Voicechat.INSTANCE.getServer().getPlayer(state.getUuid());
+            Player otherPlayer = ServerPlayerManager.getPlayer(state.getUuid());
             if (otherPlayer == null) {
                 continue;
             }
@@ -153,7 +152,7 @@ public class PlayerStateManager implements Listener {
             state.setDisconnected(true);
         }
 
-        @Nullable Player player = Bukkit.getPlayer(uuid);
+        @Nullable Player player = ServerPlayerManager.getPlayer(uuid);
 
         broadcastState(player, state);
         Voicechat.LOGGER.debug("Set state of {} to disconnected: {}", uuid, state);
@@ -193,7 +192,7 @@ public class PlayerStateManager implements Listener {
     }
 
     private void setForced(Map<UUID, Set<String>> forcingPlugins, VoicechatPlugin plugin, UUID playerUuid, boolean forced) {
-        Player player = Bukkit.getPlayer(playerUuid);
+        Player player = ServerPlayerManager.getPlayer(playerUuid);
         if (player == null) {
             return;
         }
@@ -261,11 +260,11 @@ public class PlayerStateManager implements Listener {
     }
 
     public boolean isHidden(@Nullable VoicechatPlugin plugin, UUID playerUuid, UUID observerUuid) {
-        Player player = Bukkit.getPlayer(playerUuid);
+        Player player = ServerPlayerManager.getPlayer(playerUuid);
         if (player == null) {
             return false;
         }
-        Player observer = Bukkit.getPlayer(observerUuid);
+        Player observer = ServerPlayerManager.getPlayer(observerUuid);
         if (observer == null || playerUuid.equals(observerUuid)) {
             return false;
         }
@@ -286,11 +285,11 @@ public class PlayerStateManager implements Listener {
     }
 
     private boolean isOnline(UUID playerUuid) {
-        return Bukkit.getPlayer(playerUuid) != null;
+        return ServerPlayerManager.getPlayer(playerUuid) != null;
     }
 
     private void syncVisibility(UUID playerUuid, @Nullable UUID observerUuid) {
-        Player player = Bukkit.getPlayer(playerUuid);
+        Player player = ServerPlayerManager.getPlayer(playerUuid);
         if (player == null) {
             return;
         }
@@ -300,7 +299,7 @@ public class PlayerStateManager implements Listener {
             }
             return;
         }
-        Player observer = Bukkit.getPlayer(observerUuid);
+        Player observer = ServerPlayerManager.getPlayer(observerUuid);
         if (observer != null) {
             syncVisibility(player, observer);
         }
