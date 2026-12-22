@@ -61,15 +61,16 @@ public class CreateGroupScreen extends VoiceChatScreenBase {
     }
 
     private void createGroup() {
-        if (!groupName.getValue().isEmpty()) {
-            ClientServerNetManager.sendToServer(new CreateGroupPacket(groupName.getValue(), password.getValue().isEmpty() ? null : password.getValue(), groupType.getType()));
+        String name = groupName.getValue().strip();
+        if (!name.isEmpty()) {
+            ClientServerNetManager.sendToServer(new CreateGroupPacket(name, password.getValue().isEmpty() ? null : password.getValue(), groupType.getType()));
         }
     }
 
     @Override
     public void tick() {
         super.tick();
-        createGroup.active = !groupName.getValue().isEmpty();
+        createGroup.active = !groupName.getValue().isBlank();
     }
 
     @Override
