@@ -1,5 +1,6 @@
 package de.maxhenkel.voicechat.command;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -21,12 +22,7 @@ public class GroupNameSuggestionProvider implements SuggestionProvider<CommandSo
         if (server == null) {
             return builder.buildFuture();
         }
-        server.getGroupManager().getGroups().values().stream().map(Group::getName).distinct().map(s -> {
-            if (s.contains(" ")) {
-                return String.format("\"%s\"", s);
-            }
-            return s;
-        }).forEach(builder::suggest);
+        server.getGroupManager().getGroups().values().stream().map(Group::getName).distinct().map(StringArgumentType::escapeIfRequired).forEach(builder::suggest);
         return builder.buildFuture();
     }
 }
