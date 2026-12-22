@@ -16,7 +16,6 @@ import de.maxhenkel.voicechat.voice.common.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -215,21 +214,9 @@ public class AudioChannel extends Thread {
             client.getTalkCache().updateLevel(uuid, category, false, processedMonoData);
             appendRecording(() -> PositionalAudioUtils.convertToStereo(processedMonoData));
         } else if (packet instanceof PlayerSoundPacket soundPacket) {
-            @Nullable Entity entity = minecraft.level.getPlayerByUUID(soundPacket.getSender());
+            @Nullable Entity entity = minecraft.level.getEntity(soundPacket.getSender());
             if (entity == null) {
-                Vec3 position = camera.position();
-                AABB box = new AABB(
-                        position.x - soundPacket.getDistance() - 1F,
-                        position.y - soundPacket.getDistance() - 1F,
-                        position.z - soundPacket.getDistance() - 1F,
-                        position.x + soundPacket.getDistance() + 1F,
-                        position.y + soundPacket.getDistance() + 1F,
-                        position.z + soundPacket.getDistance() + 1F
-                );
-                entity = minecraft.level.getEntities((Entity) null, box, e -> e.getUUID().equals(soundPacket.getSender())).stream().findAny().orElse(null);
-                if (entity == null) {
-                    return;
-                }
+                return;
             }
             if (entity.getUUID().equals(camera.cameraEntity())) {
                 short[] processedMonoData = ClientPluginManager.instance().onReceiveStaticClientSound(uuid, monoData);
