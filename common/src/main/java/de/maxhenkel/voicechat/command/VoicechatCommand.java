@@ -291,7 +291,10 @@ public class VoicechatCommand extends CommandBase {
             return;
         }
 
-        server.getGroupManager().joinGroup(group, player, password);
+        if (!server.getGroupManager().joinGroup(group, player, password)) {
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.join_failed"));
+            return;
+        }
         player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.join_successful", new TextComponentString(group.getName()).setStyle(new Style().setColor(TextFormatting.GREEN))));
     }
 
@@ -308,7 +311,10 @@ public class VoicechatCommand extends CommandBase {
             return true;
         }
 
-        server.getGroupManager().leaveGroup(player);
+        if (!server.getGroupManager().leaveGroup(player)) {
+            player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.leave_failed"));
+            return true;
+        }
         player.sendMessage(FallbackTranslations.translatable(player, "message.voicechat.leave_successful"));
         return true;
     }
