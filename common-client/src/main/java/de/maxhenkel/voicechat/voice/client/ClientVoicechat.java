@@ -341,10 +341,12 @@ public class ClientVoicechat {
             connection = null;
         }
 
-        if (recorder != null) {
-            AudioRecorder rec = recorder;
-            recorder = null;
-            rec.saveAndClose();
+        synchronized (this) {
+            if (recorder != null) {
+                AudioRecorder rec = recorder;
+                recorder = null;
+                rec.saveAndClose();
+            }
         }
     }
 
