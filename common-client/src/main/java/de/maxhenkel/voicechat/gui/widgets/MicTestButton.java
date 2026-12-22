@@ -124,7 +124,7 @@ public class MicTestButton extends ToggleImageButton implements ImageButton.Tool
 
     private class VoiceThread extends Thread {
 
-        private boolean running;
+        private volatile boolean running;
         private long lastRender;
         private MicThread micThread;
         private boolean usesOwnMicThread;
