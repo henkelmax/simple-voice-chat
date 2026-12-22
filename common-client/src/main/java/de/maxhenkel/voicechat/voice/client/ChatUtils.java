@@ -49,4 +49,16 @@ public class ChatUtils {
         mc.execute(() -> mc.gui.getChat().addMessage(component));
     }
 
+    /**
+     * Can be called from any thread. This will ensure its on the main thread
+     */
+    public static void sendOverlayMessage(Component component) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.player != null) {
+                mc.player.displayClientMessage(component, true);
+            }
+        });
+    }
+
 }
