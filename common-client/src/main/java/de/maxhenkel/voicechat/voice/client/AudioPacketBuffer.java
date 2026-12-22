@@ -38,6 +38,9 @@ public class AudioPacketBuffer {
         if (packet == null) {
             return null;
         }
+        if (!packet.isFromClientAudioChannel() && packet.getSequenceNumber() <= lastSequenceNumber) {
+            return null;
+        }
         if (packet.getSequenceNumber() == lastSequenceNumber + 1 || lastSequenceNumber < 0) {
             lastSequenceNumber = packet.getSequenceNumber();
             return packet;
