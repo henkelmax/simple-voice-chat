@@ -102,6 +102,7 @@ public class ClientVoicechat {
     }
 
     public void processSoundPacket(SoundPacket packet) {
+        ClientVoicechatConnection connection = this.connection;
         if (connection == null) {
             return;
         }

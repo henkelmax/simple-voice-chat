@@ -119,6 +119,7 @@ public class ServerVoiceEvents {
     }
 
     public void initializePlayerConnection(ServerPlayer player) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
@@ -209,6 +210,7 @@ public class ServerVoiceEvents {
     }
 
     public void serverVoiceChatConnected(ServerPlayer serverPlayer) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
@@ -217,6 +219,7 @@ public class ServerVoiceEvents {
     }
 
     public void serverVoiceChatDisconnected(UUID uuid) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
@@ -225,6 +228,7 @@ public class ServerVoiceEvents {
     }
 
     public void playerCompatibilityCheckSucceeded(ServerPlayer player) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
