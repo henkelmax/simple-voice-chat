@@ -120,6 +120,7 @@ public class ServerVoiceEvents {
     }
 
     public void initializePlayerConnection(ServerPlayerEntity player) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
@@ -210,6 +211,7 @@ public class ServerVoiceEvents {
     }
 
     public void serverVoiceChatConnected(ServerPlayerEntity serverPlayer) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
@@ -218,6 +220,7 @@ public class ServerVoiceEvents {
     }
 
     public void serverVoiceChatDisconnected(UUID uuid) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
@@ -226,6 +229,7 @@ public class ServerVoiceEvents {
     }
 
     public void playerCompatibilityCheckSucceeded(ServerPlayerEntity player) {
+        Server server = this.server;
         if (server == null) {
             return;
         }
