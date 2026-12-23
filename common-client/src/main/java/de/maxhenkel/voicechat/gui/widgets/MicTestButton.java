@@ -110,7 +110,7 @@ public class MicTestButton extends ToggleImageButton implements ImageButton.Tool
         if (screen == null) {
             return;
         }
-        if (!enabled) {
+        if (!enabled || (micActive && voiceThread != null && voiceThread.micThread.hasError())) {
             screen.drawHoveringText(TEST_UNAVAILABLE.getFormattedText(), mouseX, mouseY);
             return;
         }
@@ -139,10 +139,8 @@ public class MicTestButton extends ToggleImageButton implements ImageButton.Tool
 
             micThread = client != null ? client.getMicThread() : null;
             if (micThread == null) {
-                micThread = new MicThread(client, null, onError::accept);
+                micThread = new MicThread(client, null, e -> Voicechat.LOGGER.error("Microphone testing error", e));
                 usesOwnMicThread = true;
-            } else {
-                micThread.getError(onError::accept);
             }
 
             updateLastRender();
