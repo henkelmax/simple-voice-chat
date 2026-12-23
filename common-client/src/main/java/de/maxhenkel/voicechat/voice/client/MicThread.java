@@ -33,8 +33,7 @@ public class MicThread extends Thread {
     private final ClientVoicechatConnection connection;
     @Nullable
     private Microphone mic;
-    @Nullable
-    private MicrophoneException microphoneError;
+    private volatile boolean microphoneError;
     private volatile boolean running;
     private volatile boolean microphoneLocked;
     private final OpusEncoder encoder;
@@ -66,10 +65,8 @@ public class MicThread extends Thread {
         }
     }
 
-    public void getError(Consumer<MicrophoneException> onError) {
-        if (microphoneError != null) {
-            onError.accept(microphoneError);
-        }
+    public boolean hasError() {
+        return microphoneError;
     }
 
     @Override
@@ -84,9 +81,10 @@ public class MicThread extends Thread {
     }
 
     private void processMicrophone() {
-        if (getMic() == null) {
+        if (!running) {
             return;
         }
+        changeMic();
 
         while (running) {
             changeMicIfNeeded();
@@ -148,7 +146,7 @@ public class MicThread extends Thread {
         }
     }
 
-    private void changeMic() {
+    private synchronized void changeMic() {
         if (mic != null) {
             mic.close();
             mic = null;
@@ -157,7 +155,9 @@ public class MicThread extends Thread {
         flushIfNeeded();
         try {
             openMic();
+            microphoneError = false;
         } catch (MicrophoneException e) {
+            microphoneError = true;
             onError.accept(e);
         }
     }
@@ -188,31 +188,9 @@ public class MicThread extends Thread {
         return audio;
     }
 
-    @Nullable
-    private synchronized Microphone getMic() {
-        if (!running) {
-            return null;
-        }
-        if (mic == null) {
-            try {
-                openMic();
-            } catch (MicrophoneException e) {
-                stopWithError(e);
-                return null;
-            }
-        }
-        return mic;
-    }
-
     private void openMic() throws MicrophoneException {
         mic = MicrophoneManager.createMicrophone();
         Minecraft.getInstance().execute(ClientManager.instance()::checkMicrophonePermissions);
-    }
-
-    private void stopWithError(MicrophoneException e) {
-        onError.accept(e);
-        microphoneError = e;
-        running = false;
     }
 
     private void flush() {
