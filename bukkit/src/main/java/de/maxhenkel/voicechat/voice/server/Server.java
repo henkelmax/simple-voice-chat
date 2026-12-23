@@ -518,9 +518,15 @@ public class Server extends Thread {
 
     private void pollPermissions() {
         for (PlayerState state : playerStateManager.getStates()) {
-            Player player = ServerPlayerManager.getPlayer(state.getUuid());
-            if (player != null) {
-                playerStateManager.evaluateForcedState(player);
+            try {
+                Player player = ServerPlayerManager.getPlayer(state.getUuid());
+                if (player != null) {
+                    playerStateManager.evaluateForcedState(player);
+                }
+            } catch (Throwable t) {
+                CooldownTimer.run("permission_check_failed", () -> {
+                    Voicechat.LOGGER.error("Failed to check permissions for {}", state.getName(), t);
+                });
             }
         }
     }
