@@ -73,6 +73,8 @@ Please read the [wiki](https://modrepo.de/minecraft/voicechat/wiki/setup) for mo
 |  ![](assets/icon_other_whispering.png)  | Player is whispering                                  |
 |  ![](assets/icon_microphone_muted.png)  | Microphone muted                                      |
 |      ![](assets/icon_disabled.png)      | Voice chat disabled                                   |
+|    ![](assets/icon_microphone_forced_off.png)    | Microphone forced off by the server |
+|    ![](assets/icon_speaker_forced_off.png)    | Voice chat forced off by the server |
 |    ![](assets/icon_disconnected.png)    | Voice chat not connected<br/>Voice chat not installed |
 
 ## The GUI
