@@ -145,13 +145,24 @@ public class ALMicrophone implements Microphone {
         return device;
     }
 
+    // Devices are polled every second to check if the device list changed,
+    // so we should only warn once about missing extensions
+    private static boolean warnedCaptureExtMissing;
+    private static boolean warnedEnumerationExtMissing;
+
     public static List<String> getAllMicrophones() {
         if (!canCapture()) {
-            Voicechat.LOGGER.warn("Extension ALC_EXT_CAPTURE is not present");
+            if (!warnedCaptureExtMissing) {
+                Voicechat.LOGGER.warn("Extension ALC_EXT_CAPTURE is not present");
+                warnedCaptureExtMissing = true;
+            }
             return Collections.emptyList();
         }
         if (!canEnumerate()) {
-            Voicechat.LOGGER.warn("Extension ALC_ENUMERATION_EXT is not present");
+            if (!warnedEnumerationExtMissing) {
+                Voicechat.LOGGER.warn("Extension ALC_ENUMERATION_EXT is not present");
+                warnedEnumerationExtMissing = true;
+            }
             return Collections.emptyList();
         }
         List<String> devices = ALUtil.getStringList(0L, ALC11.ALC_CAPTURE_DEVICE_SPECIFIER);

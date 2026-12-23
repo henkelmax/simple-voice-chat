@@ -206,16 +206,23 @@ public class SoundManager {
         return ALC11.alcGetString(0L, ALC11.ALC_DEFAULT_ALL_DEVICES_SPECIFIER);
     }
 
+    // Devices are polled every second to check if the device list changed,
+    // so we should only warn once about missing extensions
+    private static boolean warnedEnumerateAllExtMissing;
+    private static boolean warnedEnumerationExtMissing;
+
     public static List<String> getAllSpeakers() {
         List<String> devices = null;
         if (canEnumerateAll()) {
             devices = ALUtil.getStringList(0L, ALC11.ALC_ALL_DEVICES_SPECIFIER);
-        } else {
+        } else if (!warnedEnumerateAllExtMissing) {
             Voicechat.LOGGER.warn("Extension ALC_ENUMERATE_ALL_EXT is not present");
+            warnedEnumerateAllExtMissing = true;
         }
         boolean canEnumerate = canEnumerate();
-        if (devices == null && !canEnumerate) {
+        if (devices == null && !canEnumerate && !warnedEnumerationExtMissing) {
             Voicechat.LOGGER.warn("Extension ALC_ENUMERATION_EXT is not present");
+            warnedEnumerationExtMissing = true;
         }
         if (devices == null && canEnumerate) {
             devices = ALUtil.getStringList(0L, ALC11.ALC_DEVICE_SPECIFIER);

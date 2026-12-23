@@ -204,6 +204,7 @@ public class ClientVoicechat {
             micThread.close();
         }
         if (ClientPluginManager.instance().onStartMic()) {
+            Voicechat.LOGGER.info("Microphone thread creation was cancelled by an addon");
             return;
         }
         micThread = new MicThread(this, connection, e -> {
