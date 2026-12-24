@@ -36,3 +36,4 @@
 - Fixed group type button visually resetting when resizing the screen
 - Removed `threaded_server_support` config option
 - Fixed potential threading issues
+- Added Uzbek translation
