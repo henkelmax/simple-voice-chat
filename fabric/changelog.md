@@ -35,3 +35,4 @@
 - Allow players without the mod to run the test command
 - Removed `threaded_server_support` config option
 - Fixed potential threading issues
+- Added Uzbek translation
